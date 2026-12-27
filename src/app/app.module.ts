@@ -16,7 +16,8 @@ import { TranslateHttpLoader } from "@ngx-translate/http-loader";
 
 
 export function HttpLoaderFactory(httpClient: HttpClient) {
-  return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
+  // Unique query per page load: a stale or broken cached copy can never blank the UI
+  return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json?v=' + Date.now());
 }
 
 @NgModule({
