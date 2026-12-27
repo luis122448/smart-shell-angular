@@ -22,6 +22,7 @@ import {
 } from '@billing-utils/constants';
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { DocumentInventoryTakingService } from '@billing-services/document-inventory-taking.service';
+import { AlertQueueService } from 'src/app/shared/services/alert-queue.service';
 
 @Component({
   selector: 'app-register-inventory-taking',
@@ -101,6 +102,7 @@ export class RegisterInventoryTakingComponent {
 
   constructor(
     private dialog: Dialog,
+    private alertQueue: AlertQueueService,
     private formBuilder: FormBuilder,
     private tipoCambioService: ExchangeRateService,
     private matSnackBar: MatSnackBar,
@@ -192,10 +194,7 @@ export class RegisterInventoryTakingComponent {
         ).filter(
           (controlName) => this.formDocumentHeader.get(controlName)?.invalid
         );
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: { no_required_fields: 'Y', fields: invalidFields },
-        });
+        this.alertQueue.show({ no_required_fields: 'Y', fields: invalidFields });
         this.documentInventoryTakingService.setStatusInventoryTakingRegister(
           false
         );
@@ -289,10 +288,7 @@ export class RegisterInventoryTakingComponent {
       .subscribe({
         next: (data) => {
           if (data.status <= 0) {
-            this.dialog.open(DialogErrorAlertComponent, {
-              width: '400px',
-              data: data,
-            });
+            this.alertQueue.show(data);
             this.formDocumentHeader
               .get('exchangerate')
               ?.setValue((0.0).toFixed(2));

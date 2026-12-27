@@ -17,6 +17,7 @@ import { BusinessPartner } from "@billing-models/business-partner.model";
 import {
   DialogGetClienteComponent
 } from "@billing-module-business-partner/pages/dialog-get-cliente/dialog-get-cliente.component";
+import { AlertQueueService } from 'src/app/shared/services/alert-queue.service';
 
 @Component({
   selector: 'app-register-internal-guide',
@@ -96,6 +97,7 @@ export class RegisterInternalGuideComponent implements OnInit, OnChanges {
 
   constructor(
     private dialog: Dialog,
+    private alertQueue: AlertQueueService,
     private formBuilder: FormBuilder,
     private tipoCambioService: ExchangeRateService,
     private matSnackBar: MatSnackBar,
@@ -185,12 +187,8 @@ export class RegisterInternalGuideComponent implements OnInit, OnChanges {
         const invalidFields = Object.keys(this.formDocumentHeader.controls).filter(
           (controlName) => this.formDocumentHeader.get(controlName)?.invalid
         );
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: { no_required_fields: 'Y',
-            fields: invalidFields},
-           },
-        );
+        this.alertQueue.show({ no_required_fields: 'Y',
+            fields: invalidFields});
         this.documentInternalGuideService.setStatusInternalGuideRegister(
           false
         );
@@ -278,10 +276,7 @@ export class RegisterInternalGuideComponent implements OnInit, OnChanges {
       .subscribe({
         next: (data) => {
           if (data.status <= 0) {
-            this.dialog.open(DialogErrorAlertComponent, {
-              width: '400px',
-              data: data,
-            });
+            this.alertQueue.show(data);
             this.formDocumentHeader
               .get('exchangerate')
               ?.setValue((0.0).toFixed(2));
@@ -324,27 +319,18 @@ export class RegisterInternalGuideComponent implements OnInit, OnChanges {
         this.formDocumentHeader.get('reacomdoc')?.value
       )
     ) {
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: {
+      this.alertQueue.show({
           status: -1,
           message: 'Select the document type, series and reason before continuing.',
-        },
-      });
+        });
       return;
     }
     if (isCode && this.formDocumentHeader.get('codbuspar')?.value.length < 3) {
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: { minimum_length: 3 },
-      });
+      this.alertQueue.show({ minimum_length: 3 });
       return;
     }
     if (!isCode && this.formDocumentHeader.get('busnam')?.value.length < 3) {
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: { minimum_length: 3 },
-      });
+      this.alertQueue.show({ minimum_length: 3 });
       return;
     }
     const dialogRef = this.dialog.open<BusinessPartner>(

@@ -4,6 +4,13 @@
   </div>
   <h2 id="app-dialog-title" class="app-dialog-title">{{ title }}</h2>
   <p id="app-dialog-message" class="app-dialog-message">{{ mensaje.message }}</p>
+  @if (mensaje.messages?.length) {
+    <ul class="app-dialog-list">
+      @for (item of mensaje.messages; track item) {
+        <li>{{ item }}</li>
+      }
+    </ul>
+  }
 
   <div class="app-dialog-actions">
     <button type="button" class="app-btn app-btn--primary" cdkFocusInitial (click)="onClose()">

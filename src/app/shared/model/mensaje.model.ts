@@ -10,6 +10,8 @@ export interface Mensaje{
   no_file_selected?: String
   no_required_fields?: String,
   fields?: String[]
+  /** Several messages shown as a list in one dialog (AlertQueueService) */
+  messages?: string[]
 }
 
 export interface APIErrorMessage{

@@ -12,6 +12,7 @@ import {
   DialogGetArticleComponent
 } from "@billing-module-inventory-article/pages/dialog-get-article/dialog-get-article.component";
 import { faMagnifyingGlass, faPenToSquare, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { AlertQueueService } from 'src/app/shared/services/alert-queue.service';
 
 @Component({
   selector: 'app-register-detail-internal-guide',
@@ -55,6 +56,7 @@ export class RegisterDetailInternalGuideComponent implements OnChanges{
 
   constructor(
     private dialog: Dialog,
+    private alertQueue: AlertQueueService,
     private formBuilder: FormBuilder,
     private changeDetectorRef: ChangeDetectorRef,
     private documentInternalGuideService: DocumentInternalGuideService
@@ -75,23 +77,17 @@ export class RegisterDetailInternalGuideComponent implements OnChanges{
     }
     if(changes['isCalculateDocument'] && changes['isCalculateDocument'].currentValue === true){
       if(this.detailDocument.controls.length <= 1){
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: {
+        this.alertQueue.show({
             status: -1,
-            message : `Add at least one article to the document before saving.` }
-        });
+            message : `Add at least one article to the document before saving.` });
         this.documentInternalGuideService.setStatusInternalGuideRegisterDetail(false);
         return;
       }
       this.detailDocument.controls.forEach((row) => {
         if(row.invalid && row.value.numite > 0){
-          this.dialog.open(DialogErrorAlertComponent, {
-            width: '400px',
-            data: {
+          this.alertQueue.show({
               status: -1,
-              message : `Article ${row.value.codart}: enter a quantity and a price greater than 0.` }
-          });
+              message : `Article ${row.value.codart}: enter a quantity and a price greater than 0.` });
           this.documentInternalGuideService.setStatusInternalGuideRegisterDetail(false);
           return;
         }
@@ -145,10 +141,7 @@ export class RegisterDetailInternalGuideComponent implements OnChanges{
 
   openDialogGetArticleByCodart(item: DocumentDetail) {
     if (item.codart.length < 3) {
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: { minimum_length:3 }
-      })
+      this.alertQueue.show({ minimum_length:3 })
       return;
     }
     const dataHeader = this.dataHeaderSource.get();
@@ -185,10 +178,7 @@ export class RegisterDetailInternalGuideComponent implements OnChanges{
 
   openDialogGetArticleByDesart(item: DocumentDetail) {
     if (item.desart && item.desart.length < 3) {
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: { minimum_length:3 }
-      })
+      this.alertQueue.show({ minimum_length:3 })
       return;
     }
     const dataHeader = this.dataHeaderSource.get();

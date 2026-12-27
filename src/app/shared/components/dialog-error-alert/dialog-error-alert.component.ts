@@ -83,6 +83,8 @@ export class DialogErrorAlertComponent {
           ? 'Complete the required fields: ' + this.data.fields.join(', ') + '.'
           : MESSAGE_NO_REQUIRED_FIELDS,
       };
+    } else if (Array.isArray(data.messages) && data.messages.length) {
+      this.mensaje = { status: data.status === -2 ? -1 : data.status ?? -1, message: data.message, messages: data.messages };
     } else if (data.status !== undefined && data.status !== null && data.message) {
       // Business-rule / validation errors from the API (-2) are warnings the user can fix
       this.mensaje = { ...data, status: data.status === -2 ? -1 : data.status };

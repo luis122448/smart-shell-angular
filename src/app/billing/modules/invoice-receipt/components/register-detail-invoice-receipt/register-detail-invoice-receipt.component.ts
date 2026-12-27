@@ -25,7 +25,7 @@ import { convertPriceToDocumentCurrency } from '@billing-utils/function';
 import { DialogErrorAlertComponent } from '@shared/components/dialog-error-alert/dialog-error-alert.component';
 import { DocumentInvoice } from '@billing-models/document-invoice.model';
 import { DocumentInvoiceReceiptService } from "@billing-services/document-invoice-receipt.service";
-
+import { AlertQueueService } from 'src/app/shared/services/alert-queue.service';
 
 @Component({
   selector: 'app-register-detail-invoice-receipt',
@@ -74,6 +74,7 @@ export class RegisterDetailInvoiceReceiptComponent {
 
   constructor(
     private dialog: Dialog,
+    private alertQueue: AlertQueueService,
     private formBuilder: FormBuilder,
     private changeDetectorRef: ChangeDetectorRef,
     private documentInvoiceReceiptService: DocumentInvoiceReceiptService,
@@ -95,12 +96,9 @@ export class RegisterDetailInvoiceReceiptComponent {
     }
     if(changes['isCalculateDocument'] && changes['isCalculateDocument'].currentValue === true){
       if(this.detailDocument.controls.length <= 1){
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: {
+        this.alertQueue.show({
             status: -1,
-            message : `Add at least one article to the document before saving.` }
-        });
+            message : `Add at least one article to the document before saving.` });
         this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegisterDetail(false);
         return;
       }
@@ -125,12 +123,9 @@ export class RegisterDetailInvoiceReceiptComponent {
         const codart = invalidRow
           ? (invalidRow as FormGroup).getRawValue().codart
           : invalidItem?.codart;
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: {
+        this.alertQueue.show({
             status: -1,
-            message : `Article ${codart}: enter a quantity and a price greater than 0.` }
-        });
+            message : `Article ${codart}: enter a quantity and a price greater than 0.` });
         this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegisterDetail(false);
         return;
       }
@@ -195,10 +190,7 @@ export class RegisterDetailInvoiceReceiptComponent {
   openDialogGetArticleByCodart(item: DocumentDetail) {
     this.releaseFocus();
     if (item.codart.length < 3) {
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: { minimum_length:3 }
-      })
+      this.alertQueue.show({ minimum_length:3 })
       return;
     }
     const dataHeader = this.dataHeaderSource.get();
@@ -223,10 +215,7 @@ export class RegisterDetailInvoiceReceiptComponent {
   openDialogGetArticleByDesart(item: DocumentDetail) {
     this.releaseFocus();
     if (item.desart && item.desart.length < 3) {
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: { minimum_length:3 }
-      })
+      this.alertQueue.show({ minimum_length:3 })
       return;
     }
     const dataHeader = this.dataHeaderSource.get();
@@ -261,13 +250,10 @@ export class RegisterDetailInvoiceReceiptComponent {
         header.exchangerate
       );
       if (price === null) {
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: {
+        this.alertQueue.show({
             status: -3,
             message: `There is no exchange rate to convert the price list (${listCurrency}) to ${header.codcur}. Register it in Exchange Rate and try again.`,
-          },
-        });
+          });
         return;
       }
       const nextNumite: number = this.dataDetailSource.getLastNumite() + 1;
@@ -329,18 +315,12 @@ export class RegisterDetailInvoiceReceiptComponent {
     ) as FormGroup | undefined;
     if (fromUserInput && row.quantity !== undefined && !(Number(row.quantity) > 0)) {
       group?.get('quantity')?.setValue(current.quantity > 0 ? current.quantity : 1);
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: { status: -1, message: `Article ${current.codart}: the quantity must be greater than 0.` },
-      });
+      this.alertQueue.show({ status: -1, message: `Article ${current.codart}: the quantity must be greater than 0.` });
       return;
     }
     if (fromUserInput && price !== undefined && price !== null && String(price) !== '' && !(Number(price) > 0)) {
       group?.get('price')?.setValue(Number(current.price ?? 0).toFixed(2));
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: { status: -1, message: `Article ${current.codart}: the price must be greater than 0.` },
-      });
+      this.alertQueue.show({ status: -1, message: `Article ${current.codart}: the price must be greater than 0.` });
       return;
     }
     const updateRow: DocumentDetail = {

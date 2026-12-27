@@ -30,6 +30,7 @@ import {DocumentInvoiceReceiptService} from "@billing-services/document-invoice-
 
 // Document type code of credit notes (TBL_TYPE_COMMERCIAL_DOCUMENT)
 const CREDIT_NOTE = 7;
+import { AlertQueueService } from 'src/app/shared/services/alert-queue.service';
 
 @Component({
   selector: 'app-register-invoice-receipt',
@@ -111,6 +112,7 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
 
   constructor(
     private dialog: Dialog,
+    private alertQueue: AlertQueueService,
     private formBuilder: FormBuilder,
     private businessPartnerService: BusinessPartnerService,
     private tipoCambioService: ExchangeRateService,
@@ -157,20 +159,14 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
     }
     if (changes['isCalculateDocument'] && changes['isCalculateDocument'].currentValue === true) {
       if(this.formDocumentHeader.invalid){
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: { no_required_fields : 'Y' }
-        });
+        this.alertQueue.show({ no_required_fields : 'Y' });
         this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegister(false);
         return;
       }
       // Header is valid: it can be registered once an exchange rate was found for the date
       const exchangerate = Number(this.formDocumentHeader.get('exchangerate')?.value);
       if (!(exchangerate > 0)) {
-        this.dialog.open(DialogErrorAlertComponent, {
-          width: '400px',
-          data: { status: -1, message: 'There is no exchange rate for the selected date. Register it in Exchange Rate and try again.' }
-        });
+        this.alertQueue.show({ status: -1, message: 'There is no exchange rate for the selected date. Register it in Exchange Rate and try again.' });
       }
       this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegister(exchangerate > 0);
     }
@@ -197,27 +193,18 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
         this.formDocumentHeader.get('reacomdoc')?.value
       )
     ) {
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: {
+      this.alertQueue.show({
           status: -1,
           message: 'Select the document type, series and reason before continuing.',
-        },
-      });
+        });
       return;
     }
     if (isCode && this.formDocumentHeader.get('codbuspar')?.value.length < 3) {
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: { minimum_length: 3 },
-      });
+      this.alertQueue.show({ minimum_length: 3 });
       return;
     }
     if (!isCode && this.formDocumentHeader.get('busnam')?.value.length < 3) {
-      this.dialog.open(DialogErrorAlertComponent, {
-        width: '400px',
-        data: { minimum_length: 3 },
-      });
+      this.alertQueue.show({ minimum_length: 3 });
       return;
     }
     const dialogRef = this.dialog.open<BusinessPartner>(
@@ -277,10 +264,7 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
       .subscribe({
         next: (data) => {
           if(data.status <= 0){
-            this.dialog.open(DialogErrorAlertComponent, {
-              width: '400px',
-              data: data,
-            });
+            this.alertQueue.show(data);
           }
           this.tipoConPag = data.list;
         }
@@ -366,10 +350,7 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
       .subscribe({
         next: (data) => {
           if (data.status <= 0) {
-            this.dialog.open(DialogErrorAlertComponent, {
-              width: '400px',
-              data: data,
-            });
+            this.alertQueue.show(data);
             this.formDocumentHeader
               .get('exchangerate')
               ?.setValue((0.0).toFixed(2));
