@@ -42,8 +42,6 @@ export class SiderbarLeftComponent implements OnInit {
   baseUrl: string;
   user: User | undefined | null = null;
   imageArticleURL = IMAGENOUPLOAD;
-  stackTechs: string[] = ['angular', 'springio'];
-  stackTechsDisplay: string[] = ['postgresql', 'mongodb', 'redis'];
 
   menuSidebar = [
     {

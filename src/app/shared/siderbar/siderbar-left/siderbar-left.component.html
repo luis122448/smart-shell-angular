@@ -1,6 +1,6 @@
 <div class="sidebar-left" (mouseenter)="openSidebar = true" (mouseleave)="openSidebar = false">
   <!-- Project -->
-  <section class="space-y-3 pb-4">
+  <section class="pb-4">
     <article class="flex items-center space-x-3">
       <img
         src="assets/images/credits/luis-calvo.webp"
@@ -26,10 +26,6 @@
           <fa-icon [icon]="faLinkedin" size="lg"></fa-icon>
         </a>
       </div>
-    </article>
-    <article class="flex justify-center space-x-2 lg:justify-start" [class.display-none]="!openSidebar">
-      <app-stack-tech [stackTechs]="stackTechs" [size]="6"></app-stack-tech>
-      <app-stack-tech [stackTechs]="stackTechsDisplay" [size]="6"></app-stack-tech>
     </article>
   </section>
 
