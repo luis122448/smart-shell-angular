@@ -6,6 +6,10 @@ import {
   faCircleExclamation,
   faCircleInfo,
   faCircleMinus,
+  faTriangleExclamation,
+  faChevronDown,
+  faCopy,
+  faCheck,
 } from '@fortawesome/free-solid-svg-icons';
 
 // User-facing messages follow one standard: sentence case, what happened + what to do.
@@ -28,6 +32,13 @@ export class DialogErrorAlertComponent {
   faCircleExclamation = faCircleExclamation;
   faCircleInfo = faCircleInfo;
   faCircleMinus = faCircleMinus;
+  faTriangleExclamation = faTriangleExclamation;
+  faChevronDown = faChevronDown;
+  faCopy = faCopy;
+  faCheck = faCheck;
+
+  showDetails = false;
+  copied = false;
 
   varInfo: boolean = false;
   varWarning: boolean = false;
@@ -102,6 +113,34 @@ export class DialogErrorAlertComponent {
       default:
         return 'Something went wrong';
     }
+  }
+
+  /** Visual tone by status: 1/0 information, -1 (and business rules -2) warning, others error */
+  get tone(): 'info' | 'warning' | 'error' {
+    const status = this.mensaje.status;
+    if (status === 1 || status === 0) return 'info';
+    if (status === -1) return 'warning';
+    return 'error';
+  }
+
+  get toneIcon() {
+    return this.tone === 'info'
+      ? this.faCircleInfo
+      : this.tone === 'warning'
+        ? this.faTriangleExclamation
+        : this.faCircleXmark;
+  }
+
+  toggleDetails() {
+    this.showDetails = !this.showDetails;
+  }
+
+  copyDetails() {
+    const text = `${this.mensaje.message}\n${this.mensaje.logMessage ?? ''}`;
+    navigator.clipboard?.writeText(text).then(() => {
+      this.copied = true;
+      setTimeout(() => (this.copied = false), 1500);
+    });
   }
 
   onClose() {

@@ -73,7 +73,7 @@ export class TokenService {
     const token = this.getRefreshToken();
     if (!token) {
       return {
-        status: -3,
+        status: -401,
         message: 'Your session has expired. Please sign in again.',
         logMessage: 'Refresh token not found in cookies',
         logUser: 'System',
@@ -88,7 +88,7 @@ export class TokenService {
       const today = new Date();
       if (tokenDate.getTime() < today.getTime()) {
         return {
-          status: -3,
+          status: -401,
           message: 'Your session has expired. Please sign in again.',
           logMessage: `Refresh token expired at ${tokenDate} (system time ${today})`,
           logUser: 'System',
@@ -107,7 +107,7 @@ export class TokenService {
       }
     }
     return {
-      status: -3,
+      status: -401,
       message: 'Your session has expired. Please sign in again.',
       logMessage: 'Refresh token could not be generated',
       logUser: 'System',

@@ -1,28 +1,33 @@
-<section class="dialog-container w-full h-auto flex-col justify-center items-center space-y-4">
-  <article class="flex justify-center">
-    @if (this.mensaje.status === 0) {
-      <fa-icon [icon]="faTrash" size="2xl" class="text-red-600"></fa-icon>
+<section class="app-dialog" role="alertdialog" aria-labelledby="app-delete-title" aria-describedby="app-delete-message">
+  @switch (kind) {
+    @case ('delete') {
+      <div class="app-dialog-icon app-dialog-icon--error" aria-hidden="true"><fa-icon [icon]="faTrash"></fa-icon></div>
+      <h2 id="app-delete-title" class="app-dialog-title">Delete record</h2>
     }
-    @if (this.mensaje.status === 1) {
-      <fa-icon [icon]="faTrashArrowUp" size="2xl" class="text-yellow-700"></fa-icon>
+    @case ('reactivate') {
+      <div class="app-dialog-icon app-dialog-icon--warning" aria-hidden="true"><fa-icon [icon]="faTrashArrowUp"></fa-icon></div>
+      <h2 id="app-delete-title" class="app-dialog-title">Reactivate record</h2>
     }
-    @if (this.mensaje.status === -1) {
-      <fa-icon [icon]="faCircleXmark" size="2xl" class="text-green-600"></fa-icon>
+    @default {
+      <div class="app-dialog-icon app-dialog-icon--info" aria-hidden="true"><fa-icon [icon]="faCircleQuestion"></fa-icon></div>
+      <h2 id="app-delete-title" class="app-dialog-title">Please confirm</h2>
     }
-  </article>
-  <article class="text-center text-inline">{{ this.mensaje.message }}</article>
-  <article class="flex justify-around w-64">
-    <app-button-question
+  }
+  <p id="app-delete-message" class="app-dialog-message">{{ mensaje.message }}</p>
+  <div class="app-dialog-actions">
+    <button type="button" class="app-btn app-btn--secondary" [attr.cdkFocusInitial]="kind === 'confirm' ? null : ''" (click)="closeDialog(false)">
+      {{ kind === 'confirm' ? 'No' : 'Cancel' }}
+    </button>
+    <button
+      type="button"
+      class="app-btn"
+      [ngClass]="kind === 'delete' ? 'app-btn--danger' : kind === 'reactivate' ? 'app-btn--warning' : 'app-btn--primary'"
+      [attr.cdkFocusInitial]="kind === 'confirm' ? '' : null"
       (click)="closeDialog(true)"
-      colorBtn="red"
-      typeBtn="button">
-      Si
-    </app-button-question>
-    <app-button-question
-      (click)="closeDialog(false)"
-      colorBtn="green"
-      typeBtn="button">
-      No
-    </app-button-question>
-  </article>
+    >
+      @if (kind === 'delete') { <fa-icon [icon]="faTrash" size="sm"></fa-icon> Delete }
+      @else if (kind === 'reactivate') { <fa-icon [icon]="faTrashArrowUp" size="sm"></fa-icon> Reactivate }
+      @else { Yes }
+    </button>
+  </div>
 </section>

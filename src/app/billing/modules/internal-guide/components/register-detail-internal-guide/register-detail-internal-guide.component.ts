@@ -78,7 +78,7 @@ export class RegisterDetailInternalGuideComponent implements OnChanges{
         this.dialog.open(DialogErrorAlertComponent, {
           width: '400px',
           data: {
-            status: -3,
+            status: -1,
             message : `Add at least one article to the document before saving.` }
         });
         this.documentInternalGuideService.setStatusInternalGuideRegisterDetail(false);
@@ -89,8 +89,8 @@ export class RegisterDetailInternalGuideComponent implements OnChanges{
           this.dialog.open(DialogErrorAlertComponent, {
             width: '400px',
             data: {
-              status: -3,
-              message : `Article ${row.value.codart} not Quantity or Price` }
+              status: -1,
+              message : `Article ${row.value.codart}: enter a quantity and a price greater than 0.` }
           });
           this.documentInternalGuideService.setStatusInternalGuideRegisterDetail(false);
           return;

@@ -15,6 +15,14 @@ import { MatsnackbarMessageComponent } from '@shared-components/matsnackbar-mess
 import { DefaultValuesService } from '../../services/default-values.service';
 import { MetadataModel } from "@auth/models/default-values.model";
 
+// Labels shown to the user for the form controls
+const FIELD_LABELS: Record<string, string> = {
+  company: 'Company code',
+  coduser: 'User',
+  password: 'Password',
+  verifyCode: 'Verification code',
+};
+
 @Component({
   selector: 'app-login-form',
   templateUrl: './login-form.component.html',
@@ -99,7 +107,7 @@ export class LoginFormComponent {
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',
         data: { no_required_fields: 'Y',
-          fields: invalidFields
+          fields: invalidFields.map((field) => FIELD_LABELS[field] ?? field)
          },
       });
       return;
@@ -142,7 +150,7 @@ export class LoginFormComponent {
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',
         data: { no_required_fields: 'Y',
-          fields: invalidFields
+          fields: invalidFields.map((field) => FIELD_LABELS[field] ?? field)
          },
       });
       return;

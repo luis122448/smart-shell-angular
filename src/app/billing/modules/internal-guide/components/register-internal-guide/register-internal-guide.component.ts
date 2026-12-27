@@ -327,7 +327,7 @@ export class RegisterInternalGuideComponent implements OnInit, OnChanges {
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',
         data: {
-          status: -3,
+          status: -1,
           message: 'Select the document type, series and reason before continuing.',
         },
       });

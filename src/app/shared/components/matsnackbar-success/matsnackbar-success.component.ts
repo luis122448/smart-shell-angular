@@ -1,6 +1,6 @@
 import { Component, Inject } from '@angular/core';
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
-import { faCircleCheck } from '@fortawesome/free-solid-svg-icons';
+import { faCircleCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
 
 @Component({
   selector: 'app-matsnackbar-success',
@@ -10,6 +10,7 @@ import { faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 export class MatsnackbarSuccessComponent {
 
   faCircleCheck = faCircleCheck
+  faXmark = faXmark
 
   constructor(
     @Inject(MAT_SNACK_BAR_DATA) public data: string,

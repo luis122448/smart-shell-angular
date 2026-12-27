@@ -169,7 +169,7 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
       if (!(exchangerate > 0)) {
         this.dialog.open(DialogErrorAlertComponent, {
           width: '400px',
-          data: { status: -3, message: 'There is no exchange rate for the selected date. Register it in Exchange Rate and try again.' }
+          data: { status: -1, message: 'There is no exchange rate for the selected date. Register it in Exchange Rate and try again.' }
         });
       }
       this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegister(exchangerate > 0);
@@ -200,7 +200,7 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',
         data: {
-          status: -3,
+          status: -1,
           message: 'Select the document type, series and reason before continuing.',
         },
       });

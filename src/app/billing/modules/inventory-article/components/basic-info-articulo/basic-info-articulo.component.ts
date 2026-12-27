@@ -208,7 +208,7 @@ export class BasicInfoArticleComponent implements OnInit {
           this.noImage = true;
           this.dialog.open(DialogErrorAlertComponent, {
             width: '400px',
-            data: { status: -3, message: 'Invalid image format. Only WEBP images are accepted.' },
+            data: { status: -1, message: 'Invalid image format. Only WEBP images are accepted.' },
           });
         }
       }

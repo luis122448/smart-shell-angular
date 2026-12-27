@@ -482,3 +482,127 @@ dark:text-slate-100;
 .credits-label {
   @apply m-0 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 #{!important};
 }
+
+// ---------------------------------------------------------------------------
+// Alert / confirmation dialogs and toasts (shared/components/dialog-*, matsnackbar-*)
+// ---------------------------------------------------------------------------
+.cdk-overlay-dark-backdrop {
+  background: rgba(2, 6, 23, 0.55) !important;
+  backdrop-filter: blur(2px);
+}
+
+@keyframes app-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.app-dialog {
+  @apply relative mx-auto w-full min-w-[min(380px,calc(100vw-2rem))] max-w-[460px] overflow-hidden rounded-2xl
+  border border-slate-200 bg-white px-6 pb-6 pt-8 text-center shadow-2xl shadow-slate-900/25
+  dark:border-slate-700/70 dark:bg-slate-800 dark:shadow-black/60;
+  animation: app-dialog-in 0.16s ease-out;
+}
+
+.app-dialog-icon {
+  @apply mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full text-2xl ring-8;
+}
+.app-dialog-icon--info {
+  @apply bg-sky-100 text-sky-600 ring-sky-50 dark:bg-sky-500/15 dark:text-sky-400 dark:ring-sky-500/5;
+}
+.app-dialog-icon--warning {
+  @apply bg-amber-100 text-amber-600 ring-amber-50 dark:bg-amber-500/15 dark:text-amber-400 dark:ring-amber-500/5;
+}
+.app-dialog-icon--error {
+  @apply bg-red-100 text-red-600 ring-red-50 dark:bg-red-500/15 dark:text-red-400 dark:ring-red-500/5;
+}
+.app-dialog-icon--success {
+  @apply bg-emerald-100 text-emerald-600 ring-emerald-50 dark:bg-emerald-500/15 dark:text-emerald-400 dark:ring-emerald-500/5;
+}
+
+.app-dialog-title {
+  @apply m-0 text-lg font-semibold leading-snug text-slate-900 dark:text-slate-50;
+}
+.app-dialog-message {
+  @apply mx-auto mb-0 mt-2 max-w-[360px] text-sm leading-relaxed text-slate-600 dark:text-slate-300;
+}
+
+.app-dialog-actions {
+  @apply mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center;
+}
+
+.app-btn {
+  @apply inline-flex min-w-[116px] items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold
+  transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
+  dark:focus-visible:ring-offset-slate-800;
+}
+.app-btn--primary {
+  @apply bg-sky-700 text-white hover:bg-sky-800 focus-visible:ring-sky-600;
+}
+.app-btn--danger {
+  @apply bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500;
+}
+.app-btn--warning {
+  @apply bg-amber-600 text-white hover:bg-amber-700 focus-visible:ring-amber-500;
+}
+.app-btn--secondary {
+  @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-slate-400
+  dark:border-slate-600 dark:bg-transparent dark:text-slate-200 dark:hover:bg-slate-700/60;
+}
+
+.app-dialog-details-toggle {
+  @apply mt-4 inline-flex items-center gap-1 text-xs font-medium text-slate-500 underline-offset-2
+  hover:text-slate-800 hover:underline dark:text-slate-400 dark:hover:text-slate-200;
+}
+.app-dialog-details {
+  @apply mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-left
+  dark:border-slate-700 dark:bg-slate-900/70;
+}
+.app-dialog-details pre {
+  @apply m-0 max-h-40 overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed
+  text-slate-700 dark:text-slate-300;
+}
+
+.app-dialog-textarea {
+  @apply mt-4 block min-h-[96px] w-full resize-y rounded-lg border border-slate-300 bg-white p-3 text-left text-sm
+  text-slate-800 placeholder-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/30
+  dark:border-slate-600 dark:bg-slate-900/60 dark:text-slate-100 dark:placeholder-slate-500;
+}
+.app-dialog-textarea.is-invalid {
+  @apply border-red-500 focus:border-red-500 focus:ring-red-500/30;
+}
+
+// Toasts: our components draw the card; neutralise Material's dark surface
+.mat-mdc-snack-bar-container .mdc-snackbar__surface {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+.mat-mdc-snack-bar-container .mat-mdc-snack-bar-label {
+  padding: 0 !important;
+}
+
+.app-toast {
+  @apply flex w-[min(380px,calc(100vw-2rem))] items-center gap-3 rounded-xl border border-l-4 border-slate-200 bg-white
+  px-4 py-3 text-sm text-slate-700 shadow-xl shadow-slate-900/15
+  dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:shadow-black/50;
+}
+.app-toast--success {
+  @apply border-l-emerald-500 dark:border-l-emerald-400;
+}
+.app-toast--info {
+  @apply border-l-sky-500 dark:border-l-sky-400;
+}
+.app-toast-icon {
+  @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full;
+}
+.app-toast-close {
+  @apply ml-auto inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400
+  hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-100;
+}
