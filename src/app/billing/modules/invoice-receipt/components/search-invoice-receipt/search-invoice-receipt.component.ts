@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { MyDate } from '@billing-utils/date';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TypePaymentConditionService } from "@billing-services/type-payment-condition.service";
 import { GlobalStatusService } from "@billing-services/global-status.service";
@@ -8,7 +9,7 @@ import {
   SearchDocumentGeneric,
   SearchFilterDocumentGeneric,
 } from '@billing-models/document-invoice.model';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { DataSource } from '@angular/cdk/collections';
 import { faXmark, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { SituationCommercialDocument } from '@billing-models/situacion-commercial-document';
@@ -30,7 +31,7 @@ import {
   templateUrl: './search-invoice-receipt.component.html',
   styleUrls: ['./search-invoice-receipt.component.scss'],
 })
-export class SearchInvoiceReceiptComponent implements OnInit {
+export class SearchInvoiceReceiptComponent implements OnInit, OnDestroy {
   faMagnifyingGlass = faMagnifyingGlass;
   faXmark = faXmark;
   situations: SituationCommercialDocument[] = [];
@@ -40,18 +41,13 @@ export class SearchInvoiceReceiptComponent implements OnInit {
 
   formSearchDocument!: FormGroup;
   private buildForm() {
-    const yesterday = new Date(new Date().getTime() - 24 * 60 * 60 * 1000)
-      .toJSON()
-      .split('T')[0];
-    const beforeSevenDays = new Date(
-      new Date().getTime() - 7 * 24 * 60 * 60 * 1000
-    )
-      .toJSON()
-      .split('T')[0];
+    // LOCAL dates (toJSON() is UTC); the range ends today so today's documents are listed
+    const today = MyDate.toLocalISODate();
+    const beforeSevenDays = MyDate.localISODateOffset(-7);
     this.formSearchDocument = this.formBuilder.group({
       typcomdoc: [1, [Validators.required]],
       startat: [beforeSevenDays, [Validators.required]],
-      finalat: [yesterday, [Validators.required]],
+      finalat: [today, [Validators.required]],
       sitcomdoc: this.formBuilder.array([0]),
       reacomdoc: this.formBuilder.array([0]),
       codbranch: ['-1', []],
@@ -65,6 +61,8 @@ export class SearchInvoiceReceiptComponent implements OnInit {
     });
   }
   dataSourceSearchDocument = DataSourceSearchDocumentGeneric.getInstance();
+  private lastFilter: SearchFilterDocumentGeneric | undefined;
+  private pageRequestSubscription: Subscription | undefined;
   // Default Values
   series: Serie[];
   sellers: Seller[];
@@ -103,11 +101,18 @@ export class SearchInvoiceReceiptComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.pageRequestSubscription = this.dataSourceSearchDocument.pageRequest.subscribe(
+      (pageIndex) => this.loadPage(pageIndex)
+    );
     this.typePaymentConditionService.getByAll().subscribe({
       next: (data) => {
         this.paymentConditions = data.list;
       },
     });
+  }
+
+  ngOnDestroy(): void {
+    this.pageRequestSubscription?.unsubscribe();
   }
 
   changeTypcomdoc(event: any) {
@@ -201,7 +206,6 @@ export class SearchInvoiceReceiptComponent implements OnInit {
       this.formSearchDocument.markAllAsTouched();
       return;
     }
-    this.globalStatusService.setLoading(true);
     const SearchFilterDocumentGeneric: SearchFilterDocumentGeneric = {
       typcomdoc: this.typcomdoc?.value,
       startat: this.startat?.value,
@@ -217,8 +221,19 @@ export class SearchInvoiceReceiptComponent implements OnInit {
       codbuspar: this.codbuspar?.value,
       busnam: this.busnam?.value,
     };
+    this.lastFilter = SearchFilterDocumentGeneric;
+    this.loadPage(0);
+  }
+
+  // Loads one page of the last search (page changes come from the detail paginator)
+  loadPage(pageIndex: number) {
+    if (!this.lastFilter) {
+      return;
+    }
+    const pageSize = this.dataSourceSearchDocument.pageSize;
+    this.globalStatusService.setLoading(true);
     this.documentInvoiceService
-      .getPageDocument(SearchFilterDocumentGeneric,100,0)
+      .getPageDocument(this.lastFilter, pageSize, pageIndex)
       .subscribe({
         next: (data) => {
           if (data.status <= 0) {
@@ -227,8 +242,17 @@ export class SearchInvoiceReceiptComponent implements OnInit {
               data: data,
             });
           }
-          this.dataSourceSearchDocument.getInit(data.list);
+          this.dataSourceSearchDocument.getInitPage(
+            data.page?.content ?? [],
+            data.page?.totalElements ?? 0,
+            pageIndex
+          );
         },
+        error: () => {
+          this.dataSourceSearchDocument.getInitPage([], 0, 0);
+          this.globalStatusService.setLoading(false);
+        },
+        complete: () => this.globalStatusService.setLoading(false),
       });
   }
 
@@ -276,6 +300,11 @@ export class SearchInvoiceReceiptComponent implements OnInit {
 export class DataSourceSearchDocumentGeneric extends DataSource<SearchDocumentGeneric> {
   private static instance: DataSourceSearchDocumentGeneric;
   private data = new BehaviorSubject<SearchDocumentGeneric[]>([]);
+  // Paging state shared by the search form and the result table (sibling components)
+  pageSize = 100;
+  pageIndex = 0;
+  totalElements = 0;
+  pageRequest = new Subject<number>();
 
   private constructor() {
     super();
@@ -297,6 +326,16 @@ export class DataSourceSearchDocumentGeneric extends DataSource<SearchDocumentGe
 
   getInit(data: SearchDocumentGeneric[]) {
     this.data.next(data);
+  }
+
+  getInitPage(data: SearchDocumentGeneric[], totalElements: number, pageIndex: number) {
+    this.totalElements = totalElements;
+    this.pageIndex = pageIndex;
+    this.data.next(data);
+  }
+
+  requestPage(pageIndex: number) {
+    this.pageRequest.next(pageIndex);
   }
 
   onChangeOpen(numint: number, isOpen: boolean) {

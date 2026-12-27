@@ -94,6 +94,7 @@ export class LoginFormComponent {
               data: data,
             });
           } else if (data.status === 0) {
+            this.verifyCompany?.setValue(data.object.company ?? this.company?.value);
             this.verifyCoduser?.setValue(data.object.coduser);
             this.code = data.object.verifyCode;
             this.LoginIn = false;
@@ -114,9 +115,9 @@ export class LoginFormComponent {
   doVerifyCode() {
     this.verifycode?.setValue(this.verificationCode.join(''));
     if (this.formVerifyCode.invalid) {
-      this.fromAuthLogin.markAllAsTouched();
-      const invalidFields = Object.keys(this.fromAuthLogin.controls).filter(
-        (controlName) => this.fromAuthLogin.get(controlName)?.invalid
+      this.formVerifyCode.markAllAsTouched();
+      const invalidFields = Object.keys(this.formVerifyCode.controls).filter(
+        (controlName) => this.formVerifyCode.get(controlName)?.invalid
       );
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',

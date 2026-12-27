@@ -8,6 +8,7 @@ import { InventoryArticleModule } from './modules/inventory-article/inventory-ar
 import { LayoutDashboardComponent } from './layout/layout-dashboard/layout-dashboard.component';
 import { DashboardCommercialComponent } from './pages/dashboard-commercial/dashboard-commercial.component';
 import { ListPriceModule } from './modules/list-price/list-price.module';
+import { SellerModule } from './modules/seller/seller.module';
 import { DialogAllDocumentTransactionComponent } from './components/dialog-all-document-transaction/dialog-all-document-transaction.component';
 import { InvoiceReceiptModule } from "@billing-module-invoice-receipt/invoice-receipt.module";
 import { InternalGuideModule } from "@billing-module-internal-guide/internal-guide.module";
@@ -28,6 +29,7 @@ import { TranslateModule } from "@ngx-translate/core";
     BusinessPartnerModule,
     InventoryArticleModule,
     ListPriceModule,
+    SellerModule,
     InvoiceReceiptModule,
     InternalGuideModule,
     InventoryTakingModule,

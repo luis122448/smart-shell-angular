@@ -22,7 +22,7 @@ export class BasicInfoExchangeRateComponent {
   currencies: Currency[] = [];
 
   private buildForm(codcur: string | undefined) {
-    const today = new Date().toJSON().split('T')[0];
+    const today = MyDate.toLocalISODate();
     // const yesterday = new Date(new Date().setDate(new Date().getDate() - 1))
     //   .toJSON()
     //   .split('T')[0];

@@ -37,7 +37,7 @@ export class BranchFormComponent {
   ) {
     this.company = this.defaultValuesService.getLocalStorageValue('company')[0];
     this.branches = this.defaultValuesService.getLocalStorageValue('branches');
-    this.defaultBranch = this.branches.find(branch => branch.defaul = 'Y')?.codbranch ?? 0;
+    this.defaultBranch = (this.branches.find(branch => branch.defaul === 'Y') ?? this.branches[0])?.codbranch ?? 0;
     if(this.company){
       this.buildForm(this.company.company, this.defaultBranch);
     } else {

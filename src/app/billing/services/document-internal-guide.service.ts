@@ -1,3 +1,4 @@
+import { MyDate } from '@billing-utils/date';
 import { Injectable, signal } from "@angular/core";
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
@@ -47,8 +48,9 @@ export class DocumentInternalGuideService {
   getPageDocument(filter :SearchFilterDocumentGeneric, pageSize: number, pageIndex: number){
     let params = new HttpParams()
     params = params.set('typcomdoc',filter.typcomdoc)
-    params = params.set('startat',filter.startat)
-    params = params.set('finalat',filter.finalat)
+    // Backend expects dd/MM/yyyy (form controls hold yyyy-MM-dd)
+    params = params.set('startat',MyDate.isoToApiDate(filter.startat))
+    params = params.set('finalat',MyDate.isoToApiDate(filter.finalat))
     params = params.set('sitcomdoc',filter.sitcomdoc)
     params = params.set('reacomdoc',filter.reacomdoc)
     params = params.set('codbranch',filter.codbranch ? filter.codbranch : '-1')
@@ -58,8 +60,9 @@ export class DocumentInternalGuideService {
     params = params.set('codsel',filter.codsel ? filter.codsel : '-1')
     params = params.set('typpaycon',filter.typpaycon ? filter.typpaycon : '-1')
     params = params.set('codbuspar',filter.codbuspar ? filter.codbuspar : '-1')
-    params = params.set('pageSize',pageSize)
-    params = params.set('pageIndex',pageIndex)
+    // Spring Pageable query parameters
+    params = params.set('size',pageSize)
+    params = params.set('page',pageIndex)
     return this.httpClient.get<DAOSearchDocumentGeneric>(`${this.API_URL}${this.PATH_BILLING}/document/internal-guide/search-page`, {params})
   }
 

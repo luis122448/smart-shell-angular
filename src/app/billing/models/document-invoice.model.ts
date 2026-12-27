@@ -32,7 +32,14 @@ export interface DAOSearchDocumentGeneric{
   logMessage: string
   logUser: String
   logTime: Date | number[],
-  list: SearchDocumentGeneric[]
+  // GET /search-page answers a Spring Page: rows come in page.content
+  page: {
+    content: SearchDocumentGeneric[]
+    totalElements: number
+    totalPages: number
+    size: number
+    number: number
+  } | null
 }
 
 export interface SearchFilterDocumentGeneric{

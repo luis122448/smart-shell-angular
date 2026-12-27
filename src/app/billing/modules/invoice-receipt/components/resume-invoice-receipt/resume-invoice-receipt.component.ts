@@ -1,3 +1,4 @@
+import { closePendingPdfWindow, openPendingPdfWindow, showPdfInWindow } from '@billing-utils/pdf-window';
 import { Component, EventEmitter, Inject, OnChanges, OnInit, Output, Input } from '@angular/core';
 import {
   DataSourceDocumentHeader,
@@ -84,20 +85,24 @@ export class ResumeInvoiceReceiptComponent {
       this.imptribtotal?.setValue(dataDetail.imptribtotal?.toFixed(2));
       this.imptotal?.setValue(dataDetail.imptotal?.toFixed(2));
       this.dataHeaderSource.updateImp(dataDetail);
+      // The header/detail components validate themselves in ngOnChanges (isCalculateDocument),
+      // which only runs on the next change detection: wait for it before reading their status.
+      setTimeout(() => {
+        const isValid =
+          this.documentInvoiceReceiptService.isStatusInvoiceReceiptRegister() &&
+          this.documentInvoiceReceiptService.isStatusInvoiceReceiptRegisterDetail();
+        resolve(isValid);
+      });
       setTimeout(() => {
         this.isCalculateDocument.emit(false);
         this.globalStatusService.setLoading(false);
       }, 300);
-      if (!(this.documentInvoiceReceiptService.isStatusInvoiceReceiptRegister() && this.documentInvoiceReceiptService.isStatusInvoiceReceiptRegisterDetail())) {
-        resolve(false);
-      }
-      resolve(true);
     });
   }
 
   async save() {
     const response = await this.calculate();
-    if(response){
+    if (!response) {
       return;
     }
     const documentInvoiceHeader = this.dataHeaderSource.get();
@@ -181,35 +186,28 @@ export class ResumeInvoiceReceiptComponent {
   }
 
   onPrint(numint: number) {
+    // Open the tab now (still inside the click) so the browser does not block it as a popup
+    const pdfWindow = openPendingPdfWindow();
     this.globalStatusService.setLoading(true);
     this.documentInvoiceReceiptService.getPrintDocument(numint).subscribe({
       next: (data) => {
         if (data.status <= 0) {
+          closePendingPdfWindow(pdfWindow);
           this.dialog.open(DialogErrorAlertComponent, {
             width: '400px',
             data: data,
           });
         }
-        if (data.status >= 0) {
-          this.openArchive(data.bytes, data.format); // PDF ( BASE64 )
+        if (data.status > 0) {
+          this.openArchive(data.bytes, data.format, pdfWindow); // PDF ( BASE64 )
         }
-      }
+      },
+      error: () => closePendingPdfWindow(pdfWindow),
     });
   }
 
-  openArchive(base64Data: string, format: string): void {
-    const byteCharacters = atob(base64Data); // Decodificar el Base64 a bytes
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-
-    const file = new Blob([byteArray], { type: 'application/pdf' }); // Crear un Blob con el contenido del PDF
-    const fileURL = URL.createObjectURL(file);
-
-    // Abrir una nueva pestaña en el navegador con el PDF
-    window.open(fileURL, '_blank');
+  openArchive(base64Data: string, format: string, pdfWindow: Window | null = null): void {
+    showPdfInWindow(pdfWindow, base64Data);
   }
 
   get implistprice() {

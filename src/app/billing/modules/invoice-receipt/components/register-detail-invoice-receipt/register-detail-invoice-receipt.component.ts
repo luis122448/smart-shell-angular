@@ -19,7 +19,9 @@ import {
   DataSourceDocumentDetail,
   DataSourceDocumentHeader,
 } from '../../../../data/datasource-facbol.service';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, map, of, tap } from 'rxjs';
+import { ListPriceService } from '@billing-services/list-price.service';
+import { convertPriceToDocumentCurrency } from '@billing-utils/function';
 import { DialogErrorAlertComponent } from '@shared/components/dialog-error-alert/dialog-error-alert.component';
 import { DocumentInvoice } from '@billing-models/document-invoice.model';
 import { DocumentInvoiceReceiptService } from "@billing-services/document-invoice-receipt.service";
@@ -46,6 +48,8 @@ export class RegisterDetailInvoiceReceiptComponent {
 
   // Var
   codlistprice: number = 0;
+  private listPriceCurrency = new Map<number, string>();
+  private inPreCalculate = false;
 
   private buildForm() {
     // Clear Form
@@ -73,6 +77,7 @@ export class RegisterDetailInvoiceReceiptComponent {
     private formBuilder: FormBuilder,
     private changeDetectorRef: ChangeDetectorRef,
     private documentInvoiceReceiptService: DocumentInvoiceReceiptService,
+    private listPriceService: ListPriceService,
   ) {
     this.buildForm();
   }
@@ -99,18 +104,36 @@ export class RegisterDetailInvoiceReceiptComponent {
         this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegisterDetail(false);
         return;
       }
-      this.detailDocument.controls.forEach((row) => {
-        if(row.invalid && row.value.numite > 0){
-          this.dialog.open(DialogErrorAlertComponent, {
-            width: '400px',
-            data: {
-              status: -3,
-              message : `Article ${row.value.codart} not Quantity or Price` }
-          });
-          this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegisterDetail(false);
-          return;
-        }
+      // (a `return` inside forEach does not stop the validation, use find instead)
+      // getRawValue(): a disabled price control is skipped by Angular validation, so
+      // check the values that will actually be saved (quantity > 0 and price > 0)
+      const invalidRow = this.detailDocument.controls.find((row) => {
+        const raw = (row as FormGroup).getRawValue();
+        return (
+          raw.numite > 0 &&
+          (row.invalid || !(Number(raw.quantity) > 0) || !(Number(raw.price) > 0))
+        );
       });
+      const invalidItem = this.dataDetailSource
+        .get()
+        .find(
+          (item) =>
+            item.numite > 0 &&
+            (!(Number(item.quantity) > 0) || !(Number(item.price) > 0))
+        );
+      if (invalidRow || invalidItem) {
+        const codart = invalidRow
+          ? (invalidRow as FormGroup).getRawValue().codart
+          : invalidItem?.codart;
+        this.dialog.open(DialogErrorAlertComponent, {
+          width: '400px',
+          data: {
+            status: -3,
+            message : `Article ${codart} not Quantity or Price` }
+        });
+        this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegisterDetail(false);
+        return;
+      }
       this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegisterDetail(true);
     }
   }
@@ -149,7 +172,7 @@ export class RegisterDetailInvoiceReceiptComponent {
       stock: row.stock,
       price: row.price
     });
-    this.preCalculate(row, row.price);
+    this.preCalculate(row, row.price, false);
     this.changeDetectorRef.detectChanges();
   }
 
@@ -159,7 +182,18 @@ export class RegisterDetailInvoiceReceiptComponent {
     this.dataDetailSource.getDelete(row.numite);
   }
 
+  // Opening a dialog moves the focus into it (autofocus / mainTable.focus()) while Angular
+  // is checking the view; the blur would then mark the input as touched *after* it was
+  // checked (NG0100 on 'ng-untouched'). Blur it first, inside the event handler.
+  private releaseFocus() {
+    const active = document.activeElement as HTMLElement | null;
+    if (active && typeof active.blur === 'function') {
+      active.blur();
+    }
+  }
+
   openDialogGetArticleByCodart(item: DocumentDetail) {
+    this.releaseFocus();
     if (item.codart.length < 3) {
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',
@@ -181,25 +215,13 @@ export class RegisterDetailInvoiceReceiptComponent {
     item.codart = '';
     dialogRefArticle.closed.subscribe((data) => {
       if (data) {
-        const nextNumite: number = this.dataDetailSource.getLastNumite() + 1;
-        this.addItem({
-          numite: nextNumite,
-          typinv: data.typinv,
-          desinv: data.desinv,
-          codart: data.codart,
-          desart: data.descri,
-          etiqueta: 0,
-          quantity: 1,
-          stock: data.stock ?? 0,
-          price: parseFloat(data.price?.toFixed(2) ?? '0.00'),
-          moddesc: data.moddesc ?? 'N',
-          modprice: data.modprice ?? 'N'
-        });
+        this.addArticle(data);
       }
     });
   }
 
   openDialogGetArticleByDesart(item: DocumentDetail) {
+    this.releaseFocus();
     if (item.desart && item.desart.length < 3) {
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',
@@ -221,27 +243,106 @@ export class RegisterDetailInvoiceReceiptComponent {
     item.codart = '';
     dialogRefArticle.closed.subscribe((data) => {
       if (data) {
-        const nextNumite: number = this.dataDetailSource.getLastNumite() + 1;
-        this.addItem({
-          numite: nextNumite,
-          typinv: data.typinv,
-          desinv: data.desinv,
-          codart: data.codart,
-          desart: data.descri,
-          etiqueta: 0,
-          quantity: 1,
-          stock: data.stock ?? 0,
-          price: parseFloat(data.price?.toFixed(2) ?? '0.00'),
-          moddesc: data.moddesc ?? 'N',
-          modprice: data.modprice ?? 'N'
-        });
+        this.addArticle(data);
       }
     });
   }
 
+  // Adds the selected article converting its price-list price into the document currency
+  addArticle(data: Article) {
+    const header = this.dataHeaderSource.get();
+    const listPrice = Number(data.price ?? 0);
+    const codlistprice = this.codlistprice || 1;
+    this.getListPriceCurrency(codlistprice).subscribe((listCurrency) => {
+      const price = convertPriceToDocumentCurrency(
+        listPrice,
+        listCurrency,
+        header.codcur,
+        header.exchangerate
+      );
+      if (price === null) {
+        this.dialog.open(DialogErrorAlertComponent, {
+          width: '400px',
+          data: {
+            status: -3,
+            message: `There is no exchange rate to convert the price list (${listCurrency}) to ${header.codcur}`,
+          },
+        });
+        return;
+      }
+      const nextNumite: number = this.dataDetailSource.getLastNumite() + 1;
+      this.addItem({
+        numite: nextNumite,
+        typinv: data.typinv,
+        desinv: data.desinv,
+        codart: data.codart,
+        desart: data.descri,
+        etiqueta: 0,
+        quantity: 1,
+        stock: data.stock ?? 0,
+        price: parseFloat(price.toFixed(2)),
+        moddesc: data.moddesc ?? 'N',
+        // Without a price in the list the user must type it
+        modprice: price > 0 ? data.modprice ?? 'N' : 'Y',
+      });
+    });
+  }
+
+  private getListPriceCurrency(codlistprice: number): Observable<string | null> {
+    if (this.listPriceCurrency.has(codlistprice)) {
+      return of(this.listPriceCurrency.get(codlistprice) ?? null);
+    }
+    return this.listPriceService.getById(codlistprice).pipe(
+      map((data) => data?.object?.codcur ?? null),
+      tap((codcur) => {
+        if (codcur) {
+          this.listPriceCurrency.set(codlistprice, codcur);
+        }
+      }),
+      catchError(() => of(null))
+    );
+  }
+
   openDialogGetEtiqueta() {}
 
-  preCalculate(row: DocumentDetail, price: number) {
+  preCalculate(row: DocumentDetail, price: number, fromUserInput: boolean = true) {
+    // blur() below can fire a native (change) event that re-enters this method
+    if (this.inPreCalculate) {
+      return;
+    }
+    this.inPreCalculate = true;
+    try {
+      if (fromUserInput) {
+        this.releaseFocus();
+      }
+      this.doPreCalculate(row, price, fromUserInput);
+    } finally {
+      this.inPreCalculate = false;
+    }
+  }
+
+  private doPreCalculate(row: DocumentDetail, price: number, fromUserInput: boolean) {
+    // Quantity and price must be positive: reject the input instead of showing negative totals
+    const current = this.dataDetailSource.getNumite(row.numite);
+    const group = this.detailDocument.controls.find(
+      (control) => control.value.numite === row.numite
+    ) as FormGroup | undefined;
+    if (fromUserInput && row.quantity !== undefined && !(Number(row.quantity) > 0)) {
+      group?.get('quantity')?.setValue(current.quantity > 0 ? current.quantity : 1);
+      this.dialog.open(DialogErrorAlertComponent, {
+        width: '400px',
+        data: { status: -1, message: `Article ${current.codart}: quantity must be greater than 0` },
+      });
+      return;
+    }
+    if (fromUserInput && price !== undefined && price !== null && String(price) !== '' && !(Number(price) > 0)) {
+      group?.get('price')?.setValue(Number(current.price ?? 0).toFixed(2));
+      this.dialog.open(DialogErrorAlertComponent, {
+        width: '400px',
+        data: { status: -1, message: `Article ${current.codart}: price must be greater than 0` },
+      });
+      return;
+    }
     const updateRow: DocumentDetail = {
       numite: row.numite,
       typinv: row.typinv,

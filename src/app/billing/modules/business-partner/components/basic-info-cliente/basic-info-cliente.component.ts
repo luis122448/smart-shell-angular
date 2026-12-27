@@ -92,10 +92,6 @@ export class BasicInfoClienteComponent implements OnInit {
               data: data,
             });
           } else if (data.object) {
-            this.matSnackBar.openFromComponent(
-              MatsnackbarSuccessComponent,
-              MatSnackBarSuccessConfig
-            );
             this.formCrudCliente.patchValue({
               ...data.object
             });
@@ -137,7 +133,7 @@ export class BasicInfoClienteComponent implements OnInit {
     }
     if (!this.existeCliente) {
       this.businessPartnerService
-        .postSave(this.formCrudCliente.value.getRawValue())
+        .postSave(this.formCrudCliente.getRawValue())
         .subscribe({
           next: (data) => {
             if (data.status <= 0) {
@@ -150,6 +146,8 @@ export class BasicInfoClienteComponent implements OnInit {
                 MatsnackbarSuccessComponent,
                 MatSnackBarSuccessConfig
               );
+              // Close only on success: a failed save keeps the user's input
+              this.dialogRef.close();
             }
           }
         });
@@ -168,11 +166,12 @@ export class BasicInfoClienteComponent implements OnInit {
                 MatsnackbarSuccessComponent,
                 MatSnackBarSuccessConfig
               );
+              // Close only on success: a failed save keeps the user's input
+              this.dialogRef.close();
             }
           }
         });
     }
-    this.dialogRef.close();
   }
 
   onImageSelected(event: any) {

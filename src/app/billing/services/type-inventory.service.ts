@@ -1,7 +1,7 @@
+import { toApiError } from '@billing-utils/http-error';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DAOTypeInventory } from '../models/type-inventory.model';
-import { catchError, of } from 'rxjs'
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -17,12 +17,6 @@ export class TypeInventoryService {
 
   getAll(){
     return this.httpCliente.get<DAOTypeInventory>(`${this.API_URL}${this.PATH_BILLING}/type-inventory/by-all`)
-    .pipe(catchError(
-      error => of({
-        status: -3,
-        message: error.message,
-        list: []
-      })
-    ))
+    .pipe(toApiError({ list: [] }))
   }
 }

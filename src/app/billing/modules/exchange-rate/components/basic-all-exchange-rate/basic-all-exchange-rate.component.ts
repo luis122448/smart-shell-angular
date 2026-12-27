@@ -12,6 +12,7 @@ import {
 import { ExchangeRateService } from '@billing-services/tipo-cambio.service';
 import { MatSnackBarSuccessConfig } from '@billing-utils/constants';
 import { MyDate } from '@billing-utils/date';
+import { DialogDeleteQuestionComponent } from '@shared/components/dialog-delete-question/dialog-delete-question.component';
 import { DialogErrorAlertComponent } from '@shared/components/dialog-error-alert/dialog-error-alert.component';
 import { MatsnackbarSuccessComponent } from '@shared/components/matsnackbar-success/matsnackbar-success.component';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -42,7 +43,7 @@ export class BasicAllExchangeRateComponent implements OnInit {
   currencies: Currency[] = [];
 
   private buildForm() {
-    const today = new Date().toJSON().split('T')[0]
+    const today = MyDate.toLocalISODate()
     // const yesterday = new Date(new Date().setDate(new Date().getDate() - 1))
       // .toJSON()
       // .split('T')[0];
@@ -109,29 +110,42 @@ export class BasicAllExchangeRateComponent implements OnInit {
   }
 
   deleteExchangeRate(row: ExchangeRate) {
-    this.tipoCambioService
-      .delDelete(
-        MyDate.convertToCustomDateShort(row.registdate),
-        row.origen,
-        row.destin
-      )
-      .subscribe({
-        next: (data) => {
-          if (data.status <= 0) {
-            this.dialog.open(DialogErrorAlertComponent, {
-              width: '400px',
-              data: { status: data.status, message: data.message },
-            });
-          } else {
-            this.matSnackBar.openFromComponent(
-              MatsnackbarSuccessComponent,
-              MatSnackBarSuccessConfig
-            );
-            this.dataSourceExchangeRate.getClean(row);
-            this.totalElements--;
-          }
-        },
-      });
+    // Same Yes/No confirmation used by the seller / price-list screens
+    const dialogRef = this.dialog.open<boolean>(DialogDeleteQuestionComponent, {
+      width: '400px',
+      data: {
+        status: 0,
+        message: `Are you sure to delete the exchange rate ${this.formatDate(row.registdate)} ${row.origen} - ${row.destin} ? This action is not reversible`,
+      },
+    });
+    dialogRef.closed.subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+      this.tipoCambioService
+        .delDelete(
+          MyDate.convertToCustomDateShort(row.registdate),
+          row.origen,
+          row.destin
+        )
+        .subscribe({
+          next: (data) => {
+            if (data.status <= 0) {
+              this.dialog.open(DialogErrorAlertComponent, {
+                width: '400px',
+                data: { status: data.status, message: data.message },
+              });
+            } else {
+              this.matSnackBar.openFromComponent(
+                MatsnackbarSuccessComponent,
+                MatSnackBarSuccessConfig
+              );
+              this.dataSourceExchangeRate.getClean(row);
+              this.totalElements--;
+            }
+          },
+        });
+    });
   }
 
   crudExchangeRate(data: ExchangeRate | null) {

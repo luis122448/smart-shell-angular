@@ -25,6 +25,7 @@ export class BasicInfoListPriceComponent implements OnInit {
   formCrudListPrice!: FormGroup;
   currencies: Currency[] = [];
   listprices: ListPrice[] = [];
+  isNewListPrice = true;
 
   private buildForm(codlistprice: number = 0) {
     this.formCrudListPrice = this.formBuilder.group({
@@ -58,6 +59,7 @@ export class BasicInfoListPriceComponent implements OnInit {
     this.listprices =
       this.defaultValuesService.getLocalStorageValue('listprices');
     this.buildForm(data?.listPrice?.codlistprice);
+    this.isNewListPrice = data?.isNewListPrice ?? true;
     if (!data?.isNewListPrice && data?.listPrice) {
       this.formCrudListPrice.patchValue({
         ...data.listPrice,
@@ -87,9 +89,15 @@ export class BasicInfoListPriceComponent implements OnInit {
       });
       return;
     }
-    this.formCrudListPrice.value.inctax =
-      this.formCrudListPrice.value.inctax === true ? 'Y' : 'N';
-    this.listPriceService.postSave(this.formCrudListPrice.value).subscribe({
+    // getRawValue(): codlistprice is a disabled control when editing
+    const listPrice: ListPrice = {
+      ...this.formCrudListPrice.getRawValue(),
+      inctax: this.formCrudListPrice.getRawValue().inctax === true ? 'Y' : 'N',
+    };
+    const request$ = this.isNewListPrice
+      ? this.listPriceService.postSave(listPrice)
+      : this.listPriceService.putUpdate(listPrice, listPrice.codlistprice);
+    request$.subscribe({
       next: (data) => {
         if (data.status <= 0) {
           this.dialog.open(DialogErrorAlertComponent, {
@@ -97,7 +105,7 @@ export class BasicInfoListPriceComponent implements OnInit {
             data: data,
           });
         }
-        if (data.status >= 0) {
+        if (data.status > 0) {
           this.matSnackBar.openFromComponent(
             MatsnackbarSuccessComponent,
             MatSnackBarSuccessConfig

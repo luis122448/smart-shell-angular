@@ -1,6 +1,29 @@
 
 export class MyDate{
 
+  // yyyy-MM-dd of the given date in the browser's LOCAL time zone (for <input type="date">
+  // and API dates). Do not use toJSON()/toISOString(): they are UTC, so in Lima evenings
+  // "today" would become tomorrow.
+  static toLocalISODate(date: Date = new Date()): string {
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear().toString();
+    return `${year}-${month}-${day}`;
+  }
+
+  // 'yyyy-MM-dd' -> 'dd/MM/yyyy' (format expected by the backend @DateTimeFormat)
+  static isoToApiDate(value: string): string {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '');
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : value;
+  }
+
+  // Local today shifted by a number of days (negative = past)
+  static localISODateOffset(days: number): string {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    return MyDate.toLocalISODate(date);
+  }
+
   static formatDateShort(date: Date): string {
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');

@@ -5,6 +5,16 @@
         <label for="codlistprice" class="label-input-sm label-required"
           >List Price Code</label
           >
+          @if (isNewListPrice) {
+          <input
+            id="codlistprice"
+            type="number"
+            class="input-default"
+            formControlName="codlistprice"
+            [class.input-invalid]="isInputInvalid('codlistprice')"
+            placeholder="List Price Code"
+            />
+          } @else {
           <select
             name="codlistprice"
             id="codlistprice"
@@ -23,6 +33,7 @@
               </option>
             }
           </select>
+          }
         </div>
         <div class="flex">
           <label for="abrevi" class="label-input-sm label-required"

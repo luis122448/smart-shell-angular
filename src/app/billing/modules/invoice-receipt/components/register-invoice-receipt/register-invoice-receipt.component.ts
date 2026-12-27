@@ -61,16 +61,15 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
     // Clear Data
     this.dataHeaderSource.delReset();
     // Init Form
-    const yesterday = new Date(new Date().setDate(new Date().getDate() - 1))
-      .toJSON()
-      .split('T')[0];
+    // Issue date defaults to the LOCAL today
+    const today = MyDate.toLocalISODate();
     this.formDocumentHeader = this.formBuilder.group({
       numint: [numint, [Validators.required]],
       typcomdoc: [typcomdoc, [Validators.required]],
       sitcomdoc: [1, [Validators.required]],
       serie: [serie, [Validators.required]],
       numdoc: [0, [Validators.required]],
-      registdate: [yesterday, [Validators.required]],
+      registdate: [today, [Validators.required]],
       codbranch: [1, [Validators.required]],
       codplaiss: [1, [Validators.required]],
       inout: [1, [Validators.required]],
@@ -136,9 +135,7 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
       this.dataHeaderSource.getInit(dataHeaderDocument);
       this.formDocumentHeader.patchValue({
         ...dataHeaderDocument,
-        registdate: this.returnDate(dataHeaderDocument.registdate)
-          .toISOString()
-          .substring(0, 10),
+        registdate: MyDate.toLocalISODate(this.returnDate(dataHeaderDocument.registdate)),
       });
       this.changePaymentCondition(dataHeaderDocument.codbuspar);
       this.disableHeaderForm();
@@ -153,6 +150,15 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
         this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegister(false);
         return;
       }
+      // Header is valid: it can be registered once an exchange rate was found for the date
+      const exchangerate = Number(this.formDocumentHeader.get('exchangerate')?.value);
+      if (!(exchangerate > 0)) {
+        this.dialog.open(DialogErrorAlertComponent, {
+          width: '400px',
+          data: { status: -3, message: 'The exchange rate was not found for the selected date' }
+        });
+      }
+      this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegister(exchangerate > 0);
     }
   }
 

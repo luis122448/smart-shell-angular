@@ -1,3 +1,4 @@
+import { closePendingPdfWindow, openPendingPdfWindow, showPdfInWindow } from '@billing-utils/pdf-window';
 import { Component, EventEmitter, Output } from "@angular/core";
 import { PageEvent } from "@angular/material/paginator";
 import { Dialog } from "@angular/cdk/dialog";
@@ -42,8 +43,15 @@ export class SearchDetailInventoryTakingComponent {
   faBan = faBan;
   faFilePen = faFilePen;
   faList = faList;
-  totalElements = 0;
-  pageSize = 100;
+  get totalElements() {
+    return this.dataSourceSearchDocument.totalElements;
+  }
+  get pageSize() {
+    return this.dataSourceSearchDocument.pageSize;
+  }
+  get pageIndex() {
+    return this.dataSourceSearchDocument.pageIndex;
+  }
   displayedColumns = [
     'action',
     'numint',
@@ -75,6 +83,8 @@ export class SearchDetailInventoryTakingComponent {
 
   byPageEvent(e: PageEvent) {
     this.pageEvent.emit(e);
+    // Ask the search form to load the requested page with the last filter
+    this.dataSourceSearchDocument.requestPage(e.pageIndex);
   }
 
   onOpenOverlay(numint: number) {
@@ -82,9 +92,12 @@ export class SearchDetailInventoryTakingComponent {
   }
 
   onPrint(numint: number) {
+    // Open the tab now (still inside the click) so the browser does not block it as a popup
+    const pdfWindow = openPendingPdfWindow();
     this.documentInventoryTakingService.getPrintDocument(numint).subscribe({
       next: (data) => {
         if (data.status <= 0) {
+          closePendingPdfWindow(pdfWindow);
           this.dialog.open(DialogErrorAlertComponent, {
             width: '400px',
             data: data,
@@ -94,10 +107,11 @@ export class SearchDetailInventoryTakingComponent {
             MatsnackbarSuccessComponent,
             MatSnackBarSuccessConfig
           );
-          this.openArchive(data.bytes, data.format); // PDF ( BASE64 )
+          this.openArchive(data.bytes, data.format, pdfWindow); // PDF ( BASE64 )
           this.dataSourceSearchDocument.onChangeOpen(numint,false);
         }
       },
+      error: () => closePendingPdfWindow(pdfWindow),
     });
   }
 
@@ -106,19 +120,8 @@ export class SearchDetailInventoryTakingComponent {
     this.modifyDocument.emit(numint);
   }
 
-  openArchive(base64Data: string, format: string): void {
-    const byteCharacters = atob(base64Data); // Decodificar el Base64 a bytes
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-
-    const file = new Blob([byteArray], { type: 'application/pdf' }); // Crear un Blob con el contenido del PDF
-    const fileURL = URL.createObjectURL(file);
-
-    // Abrir una nueva pestaña en el navegador con el PDF
-    window.open(fileURL, '_blank');
+  openArchive(base64Data: string, format: string, pdfWindow: Window | null = null): void {
+    showPdfInWindow(pdfWindow, base64Data);
   }
 
   onViewTransactions(numint: number) {

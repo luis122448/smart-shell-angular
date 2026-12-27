@@ -2,6 +2,12 @@ server {
     listen 80;
     server_name localhost;
 
+    # Article/price-list Excel imports (backend accepts up to 256MB)
+    client_max_body_size 256m;
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
+
     location / {
       root   /usr/share/nginx/html;
       index  index.html index.htm;
@@ -15,5 +21,6 @@ server {
       proxy_set_header X-Real-IP $remote_addr;
       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
       proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_read_timeout 120s;
     }
 }

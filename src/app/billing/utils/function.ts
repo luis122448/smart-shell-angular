@@ -121,3 +121,29 @@ export function openPdfFileString(data: ApiResponseByte): Promise<void> {
     }
   });
 }
+
+// Converts a price-list unit price into the document currency using the document's
+// exchange rate (PEN per USD). Returns null when a conversion is needed but no valid
+// exchange rate is available.
+export function convertPriceToDocumentCurrency(
+  price: number,
+  listCurrency: string | null | undefined,
+  documentCurrency: string | null | undefined,
+  exchangeRate: number | string | null | undefined
+): number | null {
+  const value = Number(price) || 0;
+  if (!listCurrency || !documentCurrency || listCurrency === documentCurrency) {
+    return value;
+  }
+  const rate = Number(exchangeRate);
+  if (!(rate > 0)) {
+    return null;
+  }
+  if (documentCurrency === 'PEN' && listCurrency === 'USD') {
+    return Math.round(value * rate * 100) / 100;
+  }
+  if (documentCurrency === 'USD' && listCurrency === 'PEN') {
+    return Math.round((value / rate) * 100) / 100;
+  }
+  return value;
+}

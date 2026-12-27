@@ -120,9 +120,11 @@ export class ListaPreciosArticleComponent implements OnInit {
             data: data,
           });
         }
-        this.dataSourceListPriceArticle.getInit(data.list);
-        this.codlistprice?.setValue(this.listprices[0].codlistprice);
-        this.codlistprice?.disable();
+        this.dataSourceListPriceArticle.getInit(data.list ?? []);
+        if (this.listprices?.length) {
+          this.codlistprice?.setValue(this.listprices[0].codlistprice);
+        }
+        this.codlistprice?.enable();
       },
     });
   }
@@ -136,6 +138,16 @@ export class ListaPreciosArticleComponent implements OnInit {
       });
       return;
     }
+    // There is no explicit "new" action in this tab: it is a new record when the
+    // article has no price yet in the selected list.
+    const raw = this.formArticleListPrice.getRawValue();
+    this.isNewListPriceArticle = !this.dataSourceListPriceArticle.data
+      .getValue()
+      .some(
+        (item) =>
+          Number(item.codlistprice) === Number(raw.codlistprice) &&
+          item.codart === raw.codart
+      );
     if (this.isNewListPriceArticle) {
       const articleListPrice: ListPriceArticle = {
         ...this.formArticleListPrice.getRawValue(),
@@ -154,6 +166,7 @@ export class ListaPreciosArticleComponent implements OnInit {
               MatsnackbarSuccessComponent,
               MatSnackBarSuccessConfig
             );
+            this.searchListPriceArticle();
           }
         },
       });
@@ -181,11 +194,11 @@ export class ListaPreciosArticleComponent implements OnInit {
                 MatsnackbarSuccessComponent,
                 MatSnackBarSuccessConfig
               );
+              this.searchListPriceArticle();
             }
           },
         });
     }
-    this.searchListPriceArticle();
   }
 
   updateListPriceArticle(row: ListPriceArticle) {

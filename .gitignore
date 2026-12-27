@@ -62,7 +62,7 @@ out-tsc/
 .env.dev
 
 # Archivos de dependencias de desarrollo
-package-lock.json
+# package-lock.json is committed for reproducible Docker builds (npm ci)
 yarn.lock
 
 # Archivos de IDE

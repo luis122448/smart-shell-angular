@@ -52,16 +52,15 @@ export class RegisterInternalGuideComponent implements OnInit, OnChanges {
     deswarehouse: number | undefined = 1
   ) {
     this.dataHeaderSource.delReset();
-    const yesterday = new Date(new Date().setDate(new Date().getDate() - 1))
-      .toJSON()
-      .split('T')[0];
+    // Issue date defaults to the LOCAL today
+    const today = MyDate.toLocalISODate();
     this.formDocumentHeader = this.formBuilder.group({
       numint: [numint, [Validators.required]],
       typcomdoc: [typcomdoc, [Validators.required]],
       sitcomdoc: [1, [Validators.required]],
       serie: [serie ?? '', [Validators.required]],
       numdoc: [0, [Validators.required]],
-      registdate: [yesterday, [Validators.required]],
+      registdate: [today, [Validators.required]],
       codbranch: [codbranch, [Validators.required]],
       codplaiss: [1, [Validators.required]],
       oriwarehouse: [oriwarehouse, [Validators.required]],
@@ -172,9 +171,7 @@ export class RegisterInternalGuideComponent implements OnInit, OnChanges {
       this.dataHeaderSource.getInit(dataHeaderDocument);
       this.formDocumentHeader.patchValue({
         ...dataHeaderDocument,
-        registdate: this.returnDate(dataHeaderDocument.registdate)
-          .toISOString()
-          .substring(0, 10),
+        registdate: MyDate.toLocalISODate(this.returnDate(dataHeaderDocument.registdate)),
       });
       this.disableHeaderForm();
       this.formDocumentHeader.markAllAsTouched();

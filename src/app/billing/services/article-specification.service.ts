@@ -15,10 +15,11 @@ export class ArticleSpecificationService {
     private httpCLient: HttpClient
   ) { }
 
-  getByAll(typinv: number){
+  getByAll(typinv: number, status: string = 'Y'){
     let params = new HttpParams()
     params = params.set('typinv',typinv.toString())
-    return this.httpCLient.get<DAOArticleSpecification>(`${this.API_URL}${this.PATH_BILLING}/article-specification/by-typinv`, { params })
+    params = params.set('status',status)
+    return this.httpCLient.get<DAOArticleSpecification>(`${this.API_URL}${this.PATH_BILLING}/article-specification/by-all`, { params })
   }
 
 }

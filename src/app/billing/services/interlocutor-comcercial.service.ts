@@ -1,7 +1,8 @@
+import { skipErrorDialog, toApiError } from '@billing-utils/http-error';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { BusinessPartner, DAOBusinessPartner, DTOBusinessPartner, PAGEBusinessPartner, DTOIntcomCondicionPago, IntcomCondicionPago, DAOIntcomCondicionPagoView } from '../models/business-partner.model';
-import { of, catchError, Observable } from 'rxjs'
+import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -18,11 +19,12 @@ export class BusinessPartnerService {
   ) { }
 
   getByLike(codbuspar : string, busnam: string, status : string = 'Y'){
+    // Backend has no /by-like; /by-page is the search endpoint
     let params = new HttpParams();
     params = params.set('codbuspar',codbuspar)
     params = params.set('busnam',busnam)
     params = params.set('status',status)
-    return this.httpCLient.get<DAOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/by-like`,{ params })
+    return this.httpCLient.get<PAGEBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/by-page`,{ params })
   }
 
   getByPage(typbuspar:number, codbuspar: string, busnam: string, status: boolean, pageSize: number = 25,pageIndex: number = 0){
@@ -39,88 +41,50 @@ export class BusinessPartnerService {
   }
 
   getById(codbuspar: string): Observable<DTOBusinessPartner>{
-    return this.httpCLient.get<DTOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/${codbuspar}`)
-    .pipe(catchError(
-      error => of({
-        'status':-3,
-        'message':error.message,
-        'object': null
-      })))
+    return this.httpCLient.get<DTOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/${codbuspar}`, { context: skipErrorDialog() })
+    .pipe(toApiError({ object: null }))
   }
 
   postSave(data: BusinessPartner): Observable<DTOBusinessPartner>{
-    return this.httpCLient.post<DTOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}`,data)
-    .pipe(catchError(
-      error => of({
-        'status':-3,
-        'message':error.message,
-        'object': null
-      })))
+    return this.httpCLient.post<DTOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}`,data, { context: skipErrorDialog() })
+    .pipe(toApiError({ object: null }))
   }
 
   putUpdate(codbuspar: string, data: BusinessPartner): Observable<DTOBusinessPartner>{
-    return this.httpCLient.put<DTOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/${codbuspar}`,data)
-    .pipe(catchError(
-      error => of({
-        'status':-3,
-        'message':error.message,
-        'object': null
-      })))
+    return this.httpCLient.put<DTOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}`,{ ...data, codbuspar }, { context: skipErrorDialog() })
+    .pipe(toApiError({ object: null }))
   }
 
   delDelete(codbuspar: string): Observable<DTOBusinessPartner>{
-    return this.httpCLient.delete<DTOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/${codbuspar}`)
-    .pipe(catchError(
-      error => of({
-        'status':-3,
-        'message':error.message,
-        'object': null
-      })))
+    let params = new HttpParams().set('codbuspar', codbuspar)
+    return this.httpCLient.delete<DTOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}`, { params, context: skipErrorDialog() })
+    .pipe(toApiError({ object: null }))
   }
 
   putUndelete(codbuspar: string): Observable<DTOBusinessPartner>{
-    return this.httpCLient.put<DTOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/undelete/${codbuspar}`,{})
-    .pipe(catchError(
-      error => of({
-        'status':-3,
-        'message':error.message,
-        'object': null
-      })))
+    // No dedicated endpoint: backend update copies only non-null properties
+    return this.httpCLient.put<DTOBusinessPartner>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}`,{ codbuspar, status: 'Y' }, { context: skipErrorDialog() })
+    .pipe(toApiError({ object: null }))
   }
 
   // Relacionado con la Condicion de Pago
   getByCodintcomCondicionPago(codbuspar: string){
     let params = new HttpParams().set('codbuspar',codbuspar)
-    return this.httpCLient.get<DAOIntcomCondicionPagoView>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/typpaycon`,{ params })
-    .pipe(catchError(
-      error => of({
-        'status':-3,
-        'message':error.message,
-        'list': []
-      })))
+    return this.httpCLient.get<DAOIntcomCondicionPagoView>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/typpaycon`,{ params, context: skipErrorDialog() })
+    .pipe(toApiError({ list: [] }))
   }
 
   postSaveCondicionPago(data: IntcomCondicionPago): Observable<DTOIntcomCondicionPago>{
-    return this.httpCLient.post<DTOIntcomCondicionPago>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/typpaycon`,data)
-    .pipe(catchError(
-      error => of({
-        'status':-3,
-        'message':error.message,
-        'object': null
-      })))
+    return this.httpCLient.post<DTOIntcomCondicionPago>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/typpaycon`,data, { context: skipErrorDialog() })
+    .pipe(toApiError({ object: null }))
   }
 
   delDeleteCondicionPago(codbuspar: string,typpaycon: number): Observable<DTOIntcomCondicionPago>{
     let params = new HttpParams()
     params = params.set('codbuspar',codbuspar)
     params = params.set('typpaycon',typpaycon)
-    return this.httpCLient.delete<DTOIntcomCondicionPago>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/typpaycon`,{ params })
-    .pipe(catchError(
-      error => of({
-        'status':-3,
-        'message':error.message,
-        'object': null
-      })))
+    return this.httpCLient.delete<DTOIntcomCondicionPago>(`${this.API_URL}${this.PATH_BILLING}${this.PATH_BUSINESS_PARTNER}/typpaycon`,{ params, context: skipErrorDialog() })
+    .pipe(toApiError({ object: null }))
   }
 
 }

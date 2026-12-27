@@ -8,6 +8,7 @@ import { DialogErrorAlertComponent } from '@shared/components/dialog-error-alert
 import { MatsnackbarSuccessComponent } from '@shared/components/matsnackbar-success/matsnackbar-success.component';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { DefaultValuesService } from 'src/app/auth/services/default-values.service';
 import { DialogDeleteQuestionComponent } from '@shared/components/dialog-delete-question/dialog-delete-question.component';
 import { DialogCrudListPriceComponent } from '../dialog-crud-list-price/dialog-crud-list-price.component';
 
@@ -26,7 +27,8 @@ export class DialogAllListPriceComponent implements OnInit {
     private listPriceService: ListPriceService,
     private dialog: Dialog,
     private dialogRef: DialogRef,
-    private matSnackBar: MatSnackBar
+    private matSnackBar: MatSnackBar,
+    private defaultValuesService: DefaultValuesService
   ) {}
 
   ngOnInit(): void {
@@ -47,6 +49,9 @@ export class DialogAllListPriceComponent implements OnInit {
             MatsnackbarSuccessComponent,
             MatSnackBarSuccessConfig
           );
+          // Keep the cached price lists (used by the "List Price Code" dropdowns and the
+          // article price tab) in sync after create / update / delete
+          this.refreshCachedListPrices(data.list ?? []);
         }
         this.totalElements = this.dataSourceListPrice.getCount();
       },
@@ -54,12 +59,14 @@ export class DialogAllListPriceComponent implements OnInit {
   }
 
   crudListPrice(row: ListPrice | null) {
-    this.dialog.open(DialogCrudListPriceComponent, {
-      data: {
-        listPrice: row,
-        isNewListPrice: row ? false : true,
-      },
-    });
+    this.dialog
+      .open(DialogCrudListPriceComponent, {
+        data: {
+          listPrice: row,
+          isNewListPrice: row ? false : true,
+        },
+      })
+      .closed.subscribe(() => this.searchListPrice());
   }
 
   deleteListPrice(row: ListPrice) {
@@ -87,12 +94,27 @@ export class DialogAllListPriceComponent implements OnInit {
                 );
                 this.dataSourceListPrice.getClean(row.codlistprice);
                 this.totalElements = this.dataSourceListPrice.getCount();
+                this.refreshCachedListPrices(this.dataSourceListPrice.data.getValue());
               }
             },
           });
         }
       },
     });
+  }
+
+  private refreshCachedListPrices(list: ListPrice[]) {
+    this.defaultValuesService.setLocalStorageValue(
+      'listprices',
+      list
+        .filter((item) => item.status === 'Y')
+        .map((item) => ({
+          codlistprice: item.codlistprice,
+          abrevi: item.abrevi,
+          descri: item.descri,
+          defaul: item.defaul,
+        }))
+    );
   }
 
   closeDialog(row: ListPrice | null) {

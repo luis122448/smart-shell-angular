@@ -32,7 +32,7 @@ export class BasicInfoArticleComponent implements OnInit {
   isNewArticle = false;
 
   private buildForm() {
-    const today = new Date().toJSON().split('T')[0];
+    const today = MyDate.toLocalISODate();
     this.formCrudArticle = this.formBuilder.group({
       codart: [
         '',
@@ -78,12 +78,13 @@ export class BasicInfoArticleComponent implements OnInit {
     this.buildForm();
     this.isNewArticle = data.isNewArticle;
     if (data.article && !this.isNewArticle) {
+      // Existing article: the code cannot change, so do not run the "is-available" check
+      this.codart?.clearAsyncValidators();
+      this.codart?.updateValueAndValidity({ emitEvent: false });
       this.formCrudArticle.patchValue({
         ...data.article,
         codext: data.article.codext,
-        registdate: this.returnDate(data.article.registdate)
-          .toISOString()
-          .substring(0, 10),
+        registdate: MyDate.toLocalISODate(this.returnDate(data.article.registdate)),
         stocknegative: data.article.stocknegative === 'Y' ? true : false,
         editdescri: data.article.editdescri === 'Y' ? true : false,
         printcomment: data.article.printcomment === 'Y' ? true : false,
@@ -118,13 +119,15 @@ export class BasicInfoArticleComponent implements OnInit {
     if (this.formCrudArticle.invalid) {
       this.formCrudArticle.markAllAsTouched();
       if (this.isNewArticle && this.codart?.hasError('not_available')) {
+        // status must be non-zero, otherwise the alert falls back to "unknown error"
         this.dialog.open(DialogErrorAlertComponent, {
           width: '400px',
           data: {
-            status: 0,
+            status: -1,
             message: 'The article code is already registered',
           },
         });
+        return;
       }
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',
@@ -147,7 +150,7 @@ export class BasicInfoArticleComponent implements OnInit {
               data: data,
             });
           }
-          if (data.status >= 0) {
+          if (data.status > 0) {
             this.matSnackBar.openFromComponent(
               MatsnackbarSuccessComponent,
               MatSnackBarSuccessConfig

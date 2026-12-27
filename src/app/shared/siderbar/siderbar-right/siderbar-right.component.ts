@@ -12,6 +12,7 @@ import { AuthService } from 'src/app/auth/services/auth.service';
 import { Router } from '@angular/router';
 import { DialogAllListPriceComponent } from '@billing/modules/list-price/components/dialog-all-list-price/dialog-all-list-price.component';
 import { DialogErrorAlertComponent } from '@shared/components/dialog-error-alert/dialog-error-alert.component';
+import { DialogAllSellerComponent } from '@billing/modules/seller/components/dialog-all-seller/dialog-all-seller.component';
 
 
 @Component({
@@ -62,10 +63,7 @@ export class SiderbarRightComponent {
   }
 
   openDialogSeller(){
-    this.dialog.open(DialogErrorAlertComponent,{
-      width: '400px',
-      data: { status: -1, message: 'Functionality not available' }
-    })
+    this.dialog.open(DialogAllSellerComponent,DialogDefaultConfig)
   }
 
   openDialogPaymentCondition(){

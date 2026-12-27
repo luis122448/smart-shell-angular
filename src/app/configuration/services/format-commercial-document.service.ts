@@ -18,7 +18,7 @@ export class FormatCommercialDocumentService {
 
   getByTypcomdoc(typcomdoc: number){
     let params = new HttpParams().set('typcomdoc',typcomdoc)
-    return this.httpCLient.get<ApiResponseList<FormatCommercialDocument>>(`${this.API_URL}${this.PATH_BILLING}/format-commercial-document/by-like`,{params})
+    return this.httpCLient.get<ApiResponseList<FormatCommercialDocument>>(`${this.API_URL}${this.PATH_BILLING}/format-commercial-document/by-typcomdoc`,{params})
   }
 
   getById(typcomdoc: number, typformat: number){

@@ -1,0 +1,62 @@
+stages:
+  - build
+  - deploy
+  - notify
+
+# ==============================================================
+# PRODUCTION (branch: main) - https://smart-shell.bbg.pe
+# Namespace smart-shell on the local-ha cluster
+# ==============================================================
+
+build-prod:
+  stage: build
+  tags: [self-hosted, linux, prod, amd64, builder]
+  image: docker:27
+  services:
+    - name: docker:27-dind
+      alias: docker
+      command: ["--host=tcp://0.0.0.0:2375", "--tls=false"]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - set -e
+    - export VERSION="1.1.${CI_PIPELINE_IID}"
+    - export IMAGE="${DOCKER_REGISTRY_CLOUD}/${DOCKER_PROJECT_CLOUD}/smart-shell-angular"
+    - for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 2; done
+    - echo "${DOCKER_PASSWORD_CLOUD}" | docker login "${DOCKER_REGISTRY_CLOUD}" -u "${DOCKER_USERNAME_CLOUD}" --password-stdin
+    - docker build --pull --platform linux/amd64 -t "${IMAGE}:${VERSION}" -t "${IMAGE}:production" .
+    - docker push "${IMAGE}:${VERSION}"
+    - docker push "${IMAGE}:production"
+
+deploy-prod:
+  stage: deploy
+  tags: [self-hosted, linux, lite, prod]
+  image: alpine/k8s:1.32.0
+  environment:
+    name: production
+    url: https://smart-shell.bbg.pe
+  needs: [build-prod]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - set -e
+    - export VERSION="1.1.${CI_PIPELINE_IID}"
+    - mkdir -p ~/.kube
+    - echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
+    - kubectl config use-context ctx-production
+    - kubectl -n "${KUBE_NAMESPACE}" set image deployment/angular-deployment angular="${DOCKER_REGISTRY_CLOUD}/${DOCKER_PROJECT_CLOUD}/smart-shell-angular:${VERSION}"
+    - kubectl -n "${KUBE_NAMESPACE}" rollout status deployment/angular-deployment --timeout=600s
+
+notify-prod:
+  stage: notify
+  tags: [self-hosted, linux, lite, prod]
+  image: curlimages/curl:8.11.1
+  needs: [deploy-prod]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - echo "Deployed smart-shell-angular 1.1.${CI_PIPELINE_IID} to production"
+    - curl -fsS --retry 10 --retry-delay 6 --retry-all-errors http://angular-service.smart-shell.svc.cluster.local/backend-api/actuator/health/liveness

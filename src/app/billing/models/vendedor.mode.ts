@@ -29,3 +29,12 @@ export interface DAOSeller {
   logTime: Date | number[],
   list: Seller[]
 }
+
+export interface DTOSeller {
+  status: number
+  message: string
+  logMessage: string
+  logUser: String
+  logTime: Date | number[],
+  object: Seller | null
+}

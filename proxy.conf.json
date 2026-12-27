@@ -1,10 +1,10 @@
 {
   "/backend-api": {
-    "target": "http://localhost:10004",
+    "target": "http://localhost:8080",
     "secure": false,
     "changeOrigin": true,
     "pathRewrite": {
-      "^/backend-api": ""
+      "^/backend-api": "/app-project"
     }
   }
 }

@@ -94,7 +94,8 @@ export class DialogAllInventoryArticleComponent {
         this.typinv?.value,
         this.codart?.value,
         this.descri?.value,
-        true,
+        // "INC_INACTIVE?" checkbox: true = include inactive articles
+        !!this.status?.value,
         this.pageSize,
         this.pageIndex
       )

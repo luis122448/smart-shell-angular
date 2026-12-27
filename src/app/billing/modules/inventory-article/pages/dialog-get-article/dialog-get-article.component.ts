@@ -66,12 +66,16 @@ export class DialogGetArticleComponent implements OnInit {
             data: data,
           });
           this.dialogRef.close(null);
+          return;
         }
-        if (data.status > 0 && data.page.content.length === 1) {
-          this.dialogRef.close(data.page.content[0]);
+        const content = data.page?.content ?? [];
+        if (content.length === 1) {
+          // Single match: still look up its price in the price list
+          this.closeDialog(content[0]);
+          return;
         }
-        this.dataSource.getInit(data.page.content);
-        this.totalElements = data.page.totalElements;
+        this.dataSource.getInit(content);
+        this.totalElements = data.page?.totalElements ?? 0;
       },
       error: (err) => {
         this.dialogRef.close(null);
@@ -156,6 +160,13 @@ export class DialogGetArticleComponent implements OnInit {
       this.dialogRef.close(null);
       return;
     }
+    const withoutPrice = () => {
+      row.desinv = 'UND';
+      row.price = 0;
+      row.stock = 0;
+      row.moddesc = 'Y';
+      row.modprice = 'Y';
+    };
     this.listPriceArticleService
       .getById(this.data.codlistprice, row.codart)
       .subscribe({
@@ -167,14 +178,21 @@ export class DialogGetArticleComponent implements OnInit {
             row.moddesc = data.object.moddesc;
             row.modprice = data.object.modprice;
           } else {
-            row.desinv = 'UND';
-            row.price = 0;
-            row.stock = 0;
-            row.moddesc = 'Y';
-            row.modprice = 'Y';
+            withoutPrice();
           }
           this.dialogRef.close(row);
         }, error: (err) => {
+          // 400/404 = the article has no price in this list yet: the user types it
+          // (saving is blocked while the price is not > 0)
+          if (err?.status === 404 || err?.status === 400) {
+            withoutPrice();
+            this.dialogRef.close(row);
+            return;
+          }
+          this.dialog.open(DialogErrorAlertComponent, {
+            width: '400px',
+            data: err?.error && typeof err.error === 'object' ? err.error : { status: -3, message: err?.message },
+          });
           this.dialogRef.close(null);
         }
       });

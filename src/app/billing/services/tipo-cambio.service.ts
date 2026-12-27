@@ -79,7 +79,7 @@ export class ExchangeRateService {
 
   delDelete(registdate: Date, origen: string, destin: string) {
     let params = new HttpParams()
-      .set('registdate', registdate.toISOString().split('T')[0]) // Convierte la registdate a formato "YYYY-MM-DD"
+      .set('registdate', new DatePipe('en-US').transform(registdate, 'dd/MM/yyyy') ?? '') // Backend expects dd/MM/yyyy
       .set('origen', origen)
       .set('destin', destin);
     return this.httpCliente.delete<DAOExchangeRate>(

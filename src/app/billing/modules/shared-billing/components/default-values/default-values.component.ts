@@ -85,14 +85,12 @@ export class DefaultValuesComponent {
     }
   }
 
-  handleError(error: any) {
-    this.dialog.open(DialogErrorAlertComponent, {
-      width: '400px',
-      data: error,
-    });
+  // The global ErrorInterceptor already shows the error dialog (arrow function: used
+  // unbound inside catchError)
+  handleError = (error: any) => {
     // Retorna un observable de un solo valor para continuar el flujo
     return of(null);
-  }
+  };
 
   // Mapea los datos según la cookie a almacenar
   mapData(data: any, cookieName: string): any {

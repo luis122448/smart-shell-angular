@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { MyDate } from '@billing-utils/date';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { SituationCommercialDocument } from '@billing-models/situacion-commercial-document';
 import { ReasonCommercialDocument } from '@billing-models/reason-commercial-document';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -13,7 +14,7 @@ import {
   SearchFilterDocumentGeneric,
 } from '@billing-models/document-invoice.model';
 import { DataSource } from '@angular/cdk/collections';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
 import { DOCUMENT_INVENTORY_TAKING } from '@billing-utils/constants';
 import { DocumentInventoryTakingService } from '@billing-services/document-inventory-taking.service';
@@ -23,7 +24,20 @@ import { DocumentInventoryTakingService } from '@billing-services/document-inven
   templateUrl: './search-inventory-taking.component.html',
   styleUrls: ['./search-inventory-taking.component.scss'],
 })
-export class SearchInventoryTakingComponent {
+export class SearchInventoryTakingComponent implements OnInit, OnDestroy {
+  private lastFilter: SearchFilterDocumentGeneric | undefined;
+  private pageRequestSubscription: Subscription | undefined;
+
+  ngOnInit(): void {
+    this.pageRequestSubscription = this.dataSourceSearchDocument.pageRequest.subscribe(
+      (pageIndex) => this.loadPage(pageIndex)
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.pageRequestSubscription?.unsubscribe();
+  }
+
   faMagnifyingGlass = faMagnifyingGlass;
   situations: SituationCommercialDocument[] = [];
   reasons: ReasonCommercialDocument[] = [];
@@ -31,12 +45,8 @@ export class SearchInventoryTakingComponent {
   formSearchDocument!: FormGroup;
 
   private buildForm() {
-    const today = new Date().toJSON().split('T')[0];
-    const beforeSevenDays = new Date(
-      new Date().getTime() - 7 * 24 * 60 * 60 * 1000
-    )
-      .toJSON()
-      .split('T')[0];
+    const today = MyDate.toLocalISODate();
+    const beforeSevenDays = MyDate.localISODateOffset(-7);
     this.formSearchDocument = this.formBuilder.group({
       typcomdoc: [DOCUMENT_INVENTORY_TAKING, [Validators.required]],
       startat: [beforeSevenDays, [Validators.required]],
@@ -152,7 +162,6 @@ export class SearchInventoryTakingComponent {
       this.formSearchDocument.markAllAsTouched();
       return;
     }
-    this.globalStatusService.setLoading(true);
     const SearchFilterDocumentGeneric: SearchFilterDocumentGeneric = {
       typcomdoc: this.typcomdoc?.value,
       startat: this.startat?.value,
@@ -164,8 +173,19 @@ export class SearchInventoryTakingComponent {
       serie: this.serie?.value,
       codcur: this.codcur?.value,
     };
+    this.lastFilter = SearchFilterDocumentGeneric;
+    this.loadPage(0);
+  }
+
+  // Loads one page of the last search (page changes come from the detail paginator)
+  loadPage(pageIndex: number) {
+    if (!this.lastFilter) {
+      return;
+    }
+    const pageSize = this.dataSourceSearchDocument.pageSize;
+    this.globalStatusService.setLoading(true);
     this.documentInventoryTakingService
-      .getPageDocument(SearchFilterDocumentGeneric, 100, 0)
+      .getPageDocument(this.lastFilter, pageSize, pageIndex)
       .subscribe({
         next: (data) => {
           if (data.status <= 0) {
@@ -174,8 +194,17 @@ export class SearchInventoryTakingComponent {
               data: data,
             });
           }
-          this.dataSourceSearchDocument.getInit(data.list);
+          this.dataSourceSearchDocument.getInitPage(
+            data.page?.content ?? [],
+            data.page?.totalElements ?? 0,
+            pageIndex
+          );
         },
+        error: () => {
+          this.dataSourceSearchDocument.getInitPage([], 0, 0);
+          this.globalStatusService.setLoading(false);
+        },
+        complete: () => this.globalStatusService.setLoading(false),
       });
   }
 
@@ -213,6 +242,11 @@ export class SearchInventoryTakingComponent {
 export class DataSourceSearchDocumentInventoryTaking extends DataSource<SearchDocumentGeneric> {
   private static instance: DataSourceSearchDocumentInventoryTaking;
   private data = new BehaviorSubject<SearchDocumentGeneric[]>([]);
+  // Paging state shared by the search form and the result table (sibling components)
+  pageSize = 100;
+  pageIndex = 0;
+  totalElements = 0;
+  pageRequest = new Subject<number>();
 
   private constructor() {
     super();
@@ -234,6 +268,16 @@ export class DataSourceSearchDocumentInventoryTaking extends DataSource<SearchDo
 
   getInit(data: SearchDocumentGeneric[]) {
     this.data.next(data);
+  }
+
+  getInitPage(data: SearchDocumentGeneric[], totalElements: number, pageIndex: number) {
+    this.totalElements = totalElements;
+    this.pageIndex = pageIndex;
+    this.data.next(data);
+  }
+
+  requestPage(pageIndex: number) {
+    this.pageRequest.next(pageIndex);
   }
 
   onChangeOpen(numint: number, isOpen: boolean) {

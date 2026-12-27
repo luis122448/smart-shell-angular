@@ -23,7 +23,7 @@ export class ListPriceService {
   getById(codlistprice: number){
     let params = new HttpParams()
     params = params.set('codlistprice',codlistprice.toString())
-    return this.httpCLient.get<DTOListPrice>(`${this.API_URL}${this.PATH_BILLING}/list-price`, { params })
+    return this.httpCLient.get<DTOListPrice>(`${this.API_URL}${this.PATH_BILLING}/list-price/by-id`, { params })
   }
 
   postSave(data: ListPrice){
@@ -31,9 +31,7 @@ export class ListPriceService {
   }
 
   putUpdate(data: ListPrice, codlistprice: number){
-    let params = new HttpParams()
-    params = params.set('codlistprice',codlistprice.toString())
-    return this.httpCLient.put<DTOListPrice>(`${this.API_URL}${this.PATH_BILLING}/list-price`, data, { params })
+    return this.httpCLient.put<DTOListPrice>(`${this.API_URL}${this.PATH_BILLING}/list-price`, { ...data, codlistprice })
   }
 
   delDelete(codlistprice: number){

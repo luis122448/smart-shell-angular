@@ -19,7 +19,7 @@
             <option value="3" class="option-default">
               {{ "RECEIPT" | translate }}
             </option>
-            <option value="3" class="option-default">
+            <option value="7" class="option-default">
               {{ "CREDIT_NOTE" | translate }}
             </option>
           </select>
@@ -135,7 +135,7 @@
               [class.input-invalid]="isInputInvalid('busnam')"
               (keyup.enter)="openDialogGetCli(false)"
             />
-            @if (!statusBuspar) {
+            @if (statusBuspar == 'search') {
             <button
               type="button"
               class="button-icon-search"

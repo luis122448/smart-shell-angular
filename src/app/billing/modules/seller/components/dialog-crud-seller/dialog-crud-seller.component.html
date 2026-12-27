@@ -1,0 +1,214 @@
+<div class="crud-container relative">
+  <mat-tab-group [selectedIndex]="selectedTab.value" (selectedIndexChange)="selectedTab.setValue($event)">
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <div class="mat-tab-label-container">
+          <fa-icon [icon]="faFileInvoice"></fa-icon>
+          <span class="mat-tab-label-span">Basic Information</span>
+        </div>
+      </ng-template>
+      <form [formGroup]="formCrudSeller" class="sub-dialog-container">
+        <section class="grid grid-cols-2 gap-x-4">
+          <article class="col-span-1 space-y-2">
+          <div class="flex">
+            <label for="codsel" class="label-input-sm label-required">Code</label>
+            <input
+              id="codsel"
+              type="text"
+              class="input-default"
+              formControlName="codsel"
+              [class.input-invalid]="isInputInvalid('codsel')"
+              placeholder="Code"
+              />
+          </div>
+          <div class="flex">
+            <label for="abrevi" class="label-input-sm label-required">Abbreviation</label>
+            <input
+              id="abrevi"
+              type="text"
+              class="input-default"
+              formControlName="abrevi"
+              [class.input-invalid]="isInputInvalid('abrevi')"
+              placeholder="Abbreviation"
+              />
+          </div>
+          <div class="flex">
+            <label for="descri" class="label-input-sm label-required">{{ 'DESCRIPTION' | translate }}</label>
+            <input
+              id="descri"
+              type="text"
+              class="input-default"
+              formControlName="descri"
+              [class.input-invalid]="isInputInvalid('descri')"
+              placeholder="{{ 'DESCRIPTION' | translate }}"
+              />
+          </div>
+          <div class="flex">
+            <label for="nombre" class="label-input-sm">Name</label>
+            <input
+              id="nombre"
+              type="text"
+              class="input-default"
+              formControlName="nombre"
+              placeholder="Name"
+              />
+          </div>
+          </article>
+          <article class="col-span-1 space-y-2 px-8">
+          <div class="flex">
+            <label for="apepat" class="label-input-sm shrink-0">Last Name</label>
+            <input
+              id="apepat"
+              type="text"
+              class="input-default"
+              formControlName="apepat"
+              placeholder="Last Name"
+              />
+          </div>
+          <div class="flex">
+            <label for="apemat" class="label-input-sm shrink-0">Mother's Last Name</label>
+            <input
+              id="apemat"
+              type="text"
+              class="input-default"
+              formControlName="apemat"
+              placeholder="Mother's Last Name"
+              />
+          </div>
+          <div class="flex">
+            <label for="addres" class="label-input-sm shrink-0">{{ 'ADDRESS' | translate }}</label>
+            <input
+              id="addres"
+              type="text"
+              class="input-default"
+              formControlName="addres"
+              placeholder="{{ 'ADDRESS' | translate }}"
+              />
+          </div>
+          <div class="flex">
+            <label for="telefo" class="label-input-sm shrink-0">Phone</label>
+            <input
+              id="telefo"
+              type="text"
+              class="input-default"
+              formControlName="telefo"
+              placeholder="Phone"
+              />
+          </div>
+          <div class="flex">
+            <label for="email" class="label-input-sm shrink-0">Email</label>
+            <input
+              id="email"
+              type="email"
+              class="input-default"
+              formControlName="email"
+              [class.input-invalid]="isInputInvalid('email')"
+              placeholder="Email"
+              />
+          </div>
+          </article>
+        </section>
+        <section>
+          <hr class="dialog-sub-title-line" />
+          <label class="dialog-sub-title">{{ 'AUDIT_INFORMATION' | translate }}</label>
+        </section>
+        <section class="space-y-2">
+          <div class="flex">
+            <label for="observ" class="label-input-xl">{{ 'OBSERVATION' | translate }}</label>
+            <textarea
+              name=""
+              id="observ"
+              cols="30"
+              rows="10"
+              class="textarea-default"
+              formControlName="observ"
+            ></textarea>
+          </div>
+          <div class="flex">
+            <label for="commen" class="label-input-xl">{{ 'COMMENT' | translate }}</label>
+            <textarea
+              name=""
+              id="commen"
+              cols="30"
+              rows="10"
+              class="textarea-default"
+              formControlName="commen"
+            ></textarea>
+          </div>
+        </section>
+        <section>
+          <hr class="dialog-sub-title-line" />
+          <label class="dialog-sub-title">{{ 'AUDIT INFORMATION' | translate }}</label>
+        </section>
+        <section class="grid grid-cols-2 gap-x-4">
+          <div class="space-y-2">
+            <div class="flex">
+              <label for="createby" class="label-input-sm">{{ 'CREATE BY' | translate }} : </label>
+              <input
+                id="createby"
+                type="text"
+                class="input-default"
+                formControlName="createby"
+                />
+            </div>
+            <div class="flex">
+              <label for="createat" class="label-input-sm">{{ 'TIME' | translate }} : </label>
+              <input
+                id="createat"
+                type="text"
+                class="input-default"
+                disabled
+                [value]="formatDate(createat?.value)"
+                />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex">
+              <label for="updateby" class="label-input-sm">{{ 'UPDATE BY' | translate }} : </label>
+              <input
+                id="updateby"
+                type="text"
+                class="input-default"
+                formControlName="updateby"
+                />
+            </div>
+            <div class="flex">
+              <label for="updateat" class="label-input-sm">{{ 'TIME' | translate }} : </label>
+              <input
+                id="updateat"
+                type="text"
+                class="input-default"
+                disabled
+                [value]="formatDate(updateat?.value)"
+                />
+            </div>
+          </div>
+        </section>
+        <section class="flex justify-end space-x-4">
+          <app-button-standard
+            (click)="saveSeller()"
+            colorBtn="green"
+            optionBtn="save"
+            typeBtn="button"
+            >
+            Save
+          </app-button-standard>
+          <app-button-standard
+            (click)="closeDialog()"
+            colorBtn="red"
+            optionBtn="close"
+            typeBtn="button"
+            >
+            Close
+          </app-button-standard>
+        </section>
+      </form>
+    </mat-tab>
+  </mat-tab-group>
+  <app-button-operac
+    optionBtn="close"
+    colorBtn="red"
+    class="absolute top-0 right-6 z-10"
+    (click)="closeDialog()"
+  ></app-button-operac>
+</div>

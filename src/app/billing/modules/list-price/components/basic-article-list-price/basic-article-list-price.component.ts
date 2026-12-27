@@ -126,13 +126,15 @@ export class BasicArticleListPriceComponent implements OnInit {
   }
 
   crudListPriceArticle(row: ListPriceArticle | null) {
-    this.dialog.open(ModalImportListPriceComponent, {
-      data: {
-        row: row,
-        codlistprice: this.codlistprice?.value,
-        isNewListPriceArticle: row ? false : true,
-      },
-    });
+    this.dialog
+      .open(ModalImportListPriceComponent, {
+        data: {
+          row: row,
+          codlistprice: this.codlistprice?.value,
+          isNewListPriceArticle: row ? false : true,
+        },
+      })
+      .closed.subscribe(() => this.searchListPriceArticle());
   }
 
   deleteListPriceArticle(row: ListPriceArticle) {
@@ -212,7 +214,7 @@ export class DataSourceListPriceArticle extends DataSource<ListPriceArticle> {
   getClean(codlistprice: number, codart: string) {
     const aux = this.data.getValue();
     const cleanData = aux.filter(
-      (data) => data.codlistprice !== codlistprice && data.codart !== codart
+      (data) => !(data.codlistprice === codlistprice && data.codart === codart)
     );
     this.data.next(cleanData);
   }

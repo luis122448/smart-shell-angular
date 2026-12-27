@@ -1,5 +1,5 @@
 import { Component} from '@angular/core';
-import { TranslateService } from "@ngx-translate/core";
+import { TranslateConfigurationService } from './configuration/services/translate-configuration.service';
 
 @Component({
   selector: 'app-root',
@@ -9,14 +9,6 @@ import { TranslateService } from "@ngx-translate/core";
 export class AppComponent{
   title = 'SmartShell';
 
-  // constructor(private translateService: TranslateService) {
-  //   this.translateService.setDefaultLang('en');
-  //   this.translateService.use('en');
-  //
-  //   const browserLang = this.translateService.getBrowserLang();
-  //   if (browserLang) {
-  //     this.translateService.use(browserLang.match(/en|es/) ? browserLang : 'en');
-  //   }
-  // }
-//
+  // Injecting the service sets ngx-translate's default/current language ('en') at startup
+  constructor(private translateConfigurationService: TranslateConfigurationService) {}
 }

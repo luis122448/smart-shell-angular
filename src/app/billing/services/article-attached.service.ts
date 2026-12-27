@@ -25,7 +25,7 @@ export class ArticleAttachedService {
   getById(codart: string, typspe: number){
     let params = new HttpParams()
     params = params.set('codart',codart)
-    params = params.set('typspe',typspe.toString())
+    params = params.set('typeps',typspe.toString())
     return this.httpCLient.get<DTOArticleAttached>(`${this.API_URL}${this.PATH_BILLING}/article-attached/by-id`, { params })
   }
 

@@ -1,3 +1,4 @@
+import { skipErrorDialog } from '@billing-utils/http-error';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams} from '@angular/common/http';
 import { environment } from 'src/environments/environment';
@@ -41,7 +42,7 @@ export class ListPriceArticleService {
   getAll(codlistprice: number){
     let params = new HttpParams()
     params = params.set('codlistprice',codlistprice.toString())
-    return this.httpCLient.get<ApiResponseList<ListPriceArticle>>(`${this.API_URL}${this.PATH_BILLING}/list-price-article/by-all`, { params })
+    return this.httpCLient.get<ApiResponseList<ListPriceArticle>>(`${this.API_URL}${this.PATH_BILLING}/list-price-article/by-codlistprice`, { params })
   }
 
   getByLike(codart: string){
@@ -54,7 +55,8 @@ export class ListPriceArticleService {
     let params = new HttpParams()
     params = params.set('codlistprice',codlistprice.toString())
     params = params.set('codart',codart)
-    return this.httpCLient.get<ApiResponseObject<ListPriceArticle>>(`${this.API_URL}${this.PATH_BILLING}/list-price-article/by-id`, { params })
+    // The caller handles "no price in this list" (backend answers 400/404) itself
+    return this.httpCLient.get<ApiResponseObject<ListPriceArticle>>(`${this.API_URL}${this.PATH_BILLING}/list-price-article/by-id`, { params, context: skipErrorDialog() })
   }
 
   postByImport(codlistprice: number, file: File) {

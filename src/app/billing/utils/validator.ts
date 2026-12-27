@@ -1,6 +1,7 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from "@angular/forms";
 import { ArticleService } from "@billing-services/article.service";
-import { map } from 'rxjs/operators';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { of, timer } from 'rxjs';
 
 export class MyValidators{
 
@@ -17,13 +18,19 @@ export class MyValidators{
   }
 
   static AvailableCodartArticle(service: ArticleService){
+    // Attached to the 'codart' control itself, so read control.value (control.get('codart') is null here)
     return (control: AbstractControl) => {
-      const codart = control.get('codart')?.value
-      return service.isAvailable(codart).pipe(
-        map(response => {
-          return response.status === 1 ? null : { not_available: true }
-        }
-      ))
+      const codart = control.value
+      if (!codart) {
+        return of(null)
+      }
+      return timer(400).pipe(
+        switchMap(() => service.isAvailable(codart)),
+        // status 1 => code is free. The backend answers HTTP 400 (ID_EXISTS) when the code is taken.
+        // Any other failure is not treated as "taken": the save itself rejects duplicates.
+        map((): ValidationErrors | null => null),
+        catchError((err) => of(err?.status === 400 ? { not_available: true } : null))
+      )
     }
   }
 
