@@ -19,6 +19,16 @@
 
 > **Live demo:** <https://smart-shell.bbg.pe> · company `0000000001` · user `TEST` · password `1073741824` (public demo account)
 
+## Demo
+
+<p align="center">
+  <a href="https://smart-shell.bbg.pe/assets/video/smart-shell-demo.mp4">
+    <img src="./docs/demo.gif" alt="Smart Shell demo: sign in, issue an invoice, print it as PDF, credit note and dark mode" width="800">
+  </a>
+</p>
+
+<p align="center"><sub>Click the preview to watch the full demo video (about 80 seconds).</sub></p>
+
 ## About
 
 Smart Shell is a full-stack electronic invoicing demo for Peru. This repository is the **frontend**: an Angular 17
