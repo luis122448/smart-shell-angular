@@ -8,11 +8,15 @@ import {
   faCircleMinus,
 } from '@fortawesome/free-solid-svg-icons';
 
-export const MESSAGE_NODATAFOUND = 'Search returned no results';
+// User-facing messages follow one standard: sentence case, what happened + what to do.
+// Technical details (logMessage) are only shown behind the "Details" button.
+export const MESSAGE_NODATAFOUND = 'No records match your search.';
 export const MESSAGE_ONLY_ONE_CRITERION =
-  'Type or select only one search criteria';
-export const MESSAGE_NO_FILE_SELECTED = 'No file selected';
-export const MESSAGE_NO_REQUIRED_FIELDS = 'Required fields (*) not completed';
+  'Use only one search criterion at a time.';
+export const MESSAGE_NO_FILE_SELECTED = 'Select a file first.';
+export const MESSAGE_NO_REQUIRED_FIELDS = 'Complete the required fields (*) before continuing.';
+export const MESSAGE_UNKNOWN_ERROR =
+  'Something went wrong while processing your request. Please try again; if it persists, contact support.';
 
 @Component({
   selector: 'app-dialog-error-alert',
@@ -31,7 +35,7 @@ export class DialogErrorAlertComponent {
 
   mensaje: Mensaje = {
     status: -3,
-    message: 'El mensaje de Error no llego al componente, revisar el codigo',
+    message: 'Something went wrong while processing your request. Please try again.',
   };
 
   constructor(
@@ -64,16 +68,39 @@ export class DialogErrorAlertComponent {
     } else if (data.no_required_fields) {
       this.mensaje = {
         status: -1,
-        message: Array.isArray(this.data.fields) ? 'Required Fields : ' + this.data.fields.join(', ') + ' not completed': MESSAGE_NO_REQUIRED_FIELDS,
+        message: Array.isArray(this.data.fields) && this.data.fields.length
+          ? 'Complete the required fields: ' + this.data.fields.join(', ') + '.'
+          : MESSAGE_NO_REQUIRED_FIELDS,
       };
-    } else if (data.status && data.message) {
-      this.mensaje = data;
+    } else if (data.status !== undefined && data.status !== null && data.message) {
+      // Business-rule / validation errors from the API (-2) are warnings the user can fix
+      this.mensaje = { ...data, status: data.status === -2 ? -1 : data.status };
     } else {
       this.mensaje = {
         status: -3,
-        message: 'AN UNKNOWN ERROR HAS OCCURRED',
-        logMessage: 'THIS API DOES NOT RETURN A CODE AND MESSAGE ERROR',
+        message: MESSAGE_UNKNOWN_ERROR,
+        logMessage: 'The API response has no status/message',
       };
+    }
+    // Only offer "Details" when they add something to the message
+    if (this.mensaje.logMessage && this.mensaje.logMessage.trim() === this.mensaje.message?.trim()) {
+      this.mensaje.logMessage = undefined;
+    }
+  }
+
+  get title(): string {
+    switch (this.mensaje.status) {
+      case 1:
+      case 0:
+        return 'Information';
+      case -1:
+        return 'Please check';
+      case -401:
+        return 'Session expired';
+      case -403:
+        return 'Access denied';
+      default:
+        return 'Something went wrong';
     }
   }
 

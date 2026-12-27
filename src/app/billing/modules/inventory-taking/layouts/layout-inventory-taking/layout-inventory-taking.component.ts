@@ -31,7 +31,12 @@ export class LayoutInventoryTakingComponent {
 
   isNewDocument($event:boolean){
     this.isEditDocumentValue = undefined
-    this.isNewDocumentValue = $event
+    if (!$event) {
+      return
+    }
+    // Pulse the flag so every "new document" request reaches the children's ngOnChanges
+    this.isNewDocumentValue = true
+    setTimeout(() => this.isNewDocumentValue = false)
   }
 
   isModifyDocument($event:number){

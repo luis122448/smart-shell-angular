@@ -1,165 +1,151 @@
-<main class="default-container grid h-full grid-cols-5 xl:grid-cols-7">
-  <section class="col-span-3 xl:col-span-5">
+<main class="default-container grid h-full w-full grid-cols-1 lg:grid-cols-5 xl:grid-cols-7">
+  <!-- Left: product showcase over the photo (hidden on small screens) -->
+  <section class="relative hidden overflow-hidden lg:col-span-3 lg:block xl:col-span-4">
     <img
-      loading="lazy"
-      class="h-full bg-cover"
+      class="absolute inset-0 h-full w-full object-cover"
       src="../../../../assets/images/background/backgroundLogin.jpeg"
-      alt="logo"
+      alt=""
     />
-  </section>
-  <section class="fixed top-2 right-2">
-    <app-theme-switcher [openSidebar]="true"></app-theme-switcher>
-  </section>
-  <article class="dialog-container col-span-2 mx-auto my-auto h-[850px] w-full">
-    <article>
-      <app-login-form></app-login-form>
-    </article>
-    <article
-      class="mx-auto flex h-[45px] w-[360px] flex-row justify-around space-x-4 rounded-lg bg-slate-900 py-2 dark:bg-slate-100 md:w-[280px]"
-    >
-      <span
-        class="my-auto text-base tracking-tight text-gray-200 dark:font-semibold dark:text-slate-800"
-      >
-        User: <span class="text-sky-300 dark:text-sky-700">TEST</span>
-      </span>
-      <span
-        class="my-auto text-base tracking-tight text-gray-200 dark:font-semibold dark:text-slate-800"
-      >
-        Pass: <span class="text-sky-300 dark:text-sky-700">1073741824</span>
-      </span>
-    </article>
-    <article
-      class="mx-auto h-[140px] w-[360px] space-y-4 rounded-lg bg-slate-900 py-4 dark:bg-slate-100 md:w-[280px]"
-    >
-      <article class="flex flex-row justify-around">
-        <span
-          class="my-auto text-center text-base tracking-tight text-gray-200 dark:font-semibold dark:text-slate-800"
-        >
-          By Luis Antonio Calvo Quispe
-        </span>
-      </article>
-      <article class="mx-6 grid grid-cols-4">
-        <span
-          class="col-span-2 text-base tracking-tight text-gray-200 dark:font-semibold dark:text-slate-800"
-        >
-          Contact
-        </span>
-        <div class="col-span-2 flex flex-row justify-end space-x-2">
-          <a
-            href="https://www.linkedin.com/in/luis-antonio-calvo-quispe-57a33b229/"
-            target="_blank"
+    <div class="login-hero-overlay absolute inset-0"></div>
+    <div class="relative flex h-full flex-col justify-between p-10 xl:p-14">
+      <div class="flex items-center gap-3">
+        <img
+          src="../../../../assets/images/icon/icon-smart-shell.webp"
+          class="h-10 w-10 rounded-full ring-2 ring-white/20"
+          alt="Smart Shell logo"
+        />
+        <span class="text-lg font-semibold tracking-tight text-white">Smart Shell</span>
+      </div>
 
-          >
-            <div class="menu-siderbar-icon-inverse">
-              <fa-icon
-                class="icon-operac-inverse"
-                [icon]="faLinkedin"
-                size="xl"
-              ></fa-icon>
-            </div>
-          </a>
-          <a href="https://github.com/luis122448" target="_blank">
-            <div class="menu-siderbar-icon-inverse">
-              <fa-icon
-                class="icon-operac-inverse"
-                [icon]="faGitHub"
-                size="xl"
-              ></fa-icon>
-            </div>
-          </a>
-          <a href="https://luis122448.com" target="_blank">
-            <div class="menu-siderbar-icon-inverse">
-              <fa-icon
-                class="icon-operac-inverse"
-                [icon]="faFolderOpen"
-                size="xl"
-              ></fa-icon>
-            </div>
-          </a>
-        </div>
-      </article>
-      <article class="mx-6 grid grid-cols-3">
-        <span
-          class="col-span-1 text-base tracking-tight text-gray-200 dark:font-semibold dark:text-slate-800"
-        >
-          Tell me
-        </span>
-        <div class="col-span-2 flex flex-row justify-around">
+      <div class="max-w-lg space-y-6">
+        <div class="space-y-3">
           <span
-            class="my-auto tracking-tight text-gray-200 dark:font-semibold dark:text-slate-800"
-            >+51 939232327</span
+            class="inline-flex items-center rounded-full border border-sky-400/40 bg-sky-500/10 px-3 py-1 text-xs font-medium uppercase tracking-wider text-sky-300"
           >
-          <a href="https://wa.me/51939232327?text=Hola" target="_blank">
-            <div class="menu-siderbar-icon-inverse">
-              <fa-icon
-                class="icon-operac-inverse"
-                [icon]="faWhatsappSquare"
-                size="2xl"
-              ></fa-icon>
-            </div>
-          </a>
-          <a href="https://t.me/luis122448" target="_blank">
-            <div class="menu-siderbar-icon-inverse">
-              <fa-icon
-                class="icon-operac-inverse"
-                [icon]="faTelegram"
-                size="xl"
-              ></fa-icon>
-            </div>
-          </a>
+            Portfolio demo
+          </span>
+          <h1 class="text-4xl font-extrabold leading-tight tracking-tight text-white xl:text-5xl">
+            Smart Shell
+          </h1>
+          <p class="text-lg text-slate-300">Electronic invoicing &amp; billing demo</p>
+        </div>
+        <div class="h-px w-16 bg-gradient-to-r from-sky-500 to-transparent"></div>
+        <ul class="space-y-3 text-sm text-slate-200">
+          @for (feature of features; track feature) {
+            <li class="flex items-center gap-3">
+              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/10 text-sky-300">
+                <fa-icon [icon]="feature.icon" size="sm"></fa-icon>
+              </span>
+              <span>{{ feature.label }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <p class="text-xs text-slate-400">
+        &copy; {{ year }} BBG Software &middot; Built by Luis Antonio Calvo Quispe
+      </p>
+    </div>
+  </section>
+
+  <!-- Right: login panel -->
+  <section class="relative h-full overflow-y-auto lg:col-span-2 xl:col-span-3">
+    <div class="absolute right-3 top-3 z-10">
+      <app-theme-switcher variant="pill"></app-theme-switcher>
+    </div>
+
+    <div class="mx-auto flex min-h-full w-full max-w-[420px] flex-col justify-center space-y-3 px-5 pb-4 pt-16 sm:px-6 lg:pt-10">
+      <!-- Login card -->
+      <article class="login-card">
+        <app-login-form></app-login-form>
+      </article>
+
+      <!-- Contact -->
+      <article class="login-info-card space-y-1.5">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            About the author
+          </span>
+          <span class="text-sm font-medium text-slate-800 dark:text-slate-100">By Luis Antonio Calvo Quispe</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Contact</span>
+          <div class="flex items-center gap-1">
+            <a
+              class="login-social-link"
+              href="https://www.linkedin.com/in/luis-antonio-calvo-quispe-57a33b229/"
+              target="_blank"
+              rel="noopener"
+              title="LinkedIn"
+              aria-label="LinkedIn"
+            >
+              <fa-icon [icon]="faLinkedin" size="lg"></fa-icon>
+            </a>
+            <a
+              class="login-social-link"
+              href="https://github.com/luis122448"
+              target="_blank"
+              rel="noopener"
+              title="GitHub"
+              aria-label="GitHub"
+            >
+              <fa-icon [icon]="faGitHub" size="lg"></fa-icon>
+            </a>
+            <a
+              class="login-social-link"
+              href="https://luis122448.com"
+              target="_blank"
+              rel="noopener"
+              title="Portfolio"
+              aria-label="Portfolio"
+            >
+              <fa-icon [icon]="faFolderOpen" size="lg"></fa-icon>
+            </a>
+          </div>
+        </div>
+        <div class="flex items-center justify-between border-t border-slate-200 pt-1.5 dark:border-slate-700">
+          <span class="text-xs text-slate-500 dark:text-slate-400">Tell me</span>
+          <div class="flex items-center gap-1">
+            <span class="mr-1 text-sm font-medium tracking-tight text-slate-700 dark:text-slate-200">
+              +51 939232327
+            </span>
+            <a
+              class="login-social-link hover:text-green-500 dark:hover:text-green-400"
+              href="https://wa.me/51939232327?text=Hola"
+              target="_blank"
+              rel="noopener"
+              title="WhatsApp"
+              aria-label="WhatsApp"
+            >
+              <fa-icon [icon]="faWhatsapp" size="lg"></fa-icon>
+            </a>
+            <a
+              class="login-social-link"
+              href="https://t.me/luis122448"
+              target="_blank"
+              rel="noopener"
+              title="Telegram"
+              aria-label="Telegram"
+            >
+              <fa-icon [icon]="faTelegram" size="lg"></fa-icon>
+            </a>
+          </div>
         </div>
       </article>
-    </article>
-    <article class="mx-auto h-[140px] w-[360px] space-y-4 rounded-lg py-4 md:w-[280px]">
-      <article class="flex flex-row justify-around">
-        <a
-          href="https://github.com/luis122448/smart-shell-angular"
-          target="_blank"
-        >
-          <img
-            alt="Angular"
-            src="https://img.shields.io/badge/Angular%20-%23D00000.svg?logo=Angular&logoColor=white"
-          />
-        </a>
-        <a
-          href="https://github.com/luis122448/smart-shell-springboot"
-          target="_blank"
-        >
-          <img
-            alt="Spring"
-            src="https://img.shields.io/badge/Spring%20Boot%20-%2334A853.svg?logo=Springboot&logoColor=white"
-          />
-        </a>
-        <a
-          href="https://github.com/luis122448/smart-shell-postgres"
-          target="_blank"
-        >
-          <img
-            alt="Static Badge"
-            src="https://img.shields.io/badge/PostgreSQL-8A2BE2?logo=postgresql&logoColor=white&color=blue"
-          />
-        </a>
+
+      <!-- Tech stack -->
+      <article class="flex flex-wrap justify-center gap-2">
+        @for (tech of techs; track tech.label) {
+          <a class="login-tech-badge" [href]="tech.repo" target="_blank" rel="noopener" [title]="tech.label + ' repository'">
+            <img [src]="tech.icon" alt="" class="h-4 w-4" />
+            <span>{{ tech.label }}</span>
+          </a>
+        }
       </article>
-      <article class="flex flex-row justify-around">
-        <a
-          href="https://github.com/luis122448/smart-shell-mongo"
-          target="_blank"
-        >
-          <img
-            alt="Static Badge"
-            src="https://img.shields.io/badge/MongoDB-8A2BE2?logo=mongodb&logoColor=white&color=green"
-          />
-        </a>
-        <a
-          href="https://github.com/luis122448/smart-shell-redis"
-          target="_blank"
-        >
-          <img
-            alt="Static Badge"
-            src="https://img.shields.io/badge/Redis-8A2BE2?logo=redis&logoColor=white&color=red"
-          />
-        </a>
-      </article>
-    </article>
-  </article>
+
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500">
+        Smart Shell &middot; demo environment &middot; v{{ version }}
+      </p>
+    </div>
+  </section>
 </main>

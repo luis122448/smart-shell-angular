@@ -7,7 +7,8 @@
       <div class="flex justify-center">
         <fa-icon [icon]="faCircleMinus" size="2xl" class="text-sky-600"></fa-icon>
       </div>
-      <div class="text-inline text-center font-semibold dark:font-normal">{{ this.mensaje.message }}</div>
+      <div class="text-center text-base font-bold">{{ title }}</div>
+      <div class="text-inline text-center dark:font-normal">{{ this.mensaje.message }}</div>
       <div class="flex justify-center gap-x-4">
         <app-button-standard
           (click)="onClose()"
@@ -27,7 +28,8 @@
       <div class="flex justify-center">
         <fa-icon [icon]="faCircleInfo" size="2xl" class="text-sky-600"></fa-icon>
       </div>
-      <div class="text-inline text-center font-semibold dark:font-normal">{{ this.mensaje.message }}</div>
+      <div class="text-center text-base font-bold">{{ title }}</div>
+      <div class="text-inline text-center dark:font-normal">{{ this.mensaje.message }}</div>
       <div class="flex justify-center gap-x-4">
         <app-button-standard
           (click)="onClose()"
@@ -51,7 +53,8 @@
           class="text-yellow-700"
         ></fa-icon>
       </div>
-      <div class="text-inline text-center font-semibold dark:font-normal">{{ this.mensaje.message }}</div>
+      <div class="text-center text-base font-bold">{{ title }}</div>
+      <div class="text-inline text-center dark:font-normal">{{ this.mensaje.message }}</div>
       <div class="flex justify-center gap-x-4">
         <app-button-standard
           (click)="onClose()"
@@ -68,7 +71,7 @@
             optionBtn="info"
             typeBtn="button"
             >
-            Warning
+            Details
           </app-button-standard>
         }
       </div>
@@ -76,7 +79,7 @@
         <div
           class="flex flex-col w-auto rounded-lg bg-yellow-50 mt-4 p-2 font-medium text-yellow-800 dark:bg-gray-800 dark:text-yellow-300 text-wrap"
           >
-          <span class="font-semibold">Cause :</span>
+          <span class="font-semibold">Technical details (for support):</span>
           <span class="text-start block break-all">{{ this.mensaje.logMessage }}</span>
         </div>
       }
@@ -93,7 +96,8 @@
           class="text-red-600"
         ></fa-icon>
       </div>
-      <div class="text-inline text-center font-semibold dark:font-normal">{{ this.mensaje.message }}</div>
+      <div class="text-center text-base font-bold">{{ title }}</div>
+      <div class="text-inline text-center dark:font-normal">{{ this.mensaje.message }}</div>
       <div class="flex justify-center gap-x-4">
         <app-button-standard
           (click)="onClose()"
@@ -110,7 +114,7 @@
             optionBtn="report"
             typeBtn="button"
             >
-            Report
+            Details
           </app-button-standard>
         }
       </div>
@@ -118,7 +122,7 @@
         <div
           class="flex flex-col w-auto rounded-lg bg-red-50 mt-4 p-2 font-medium text-red-800 dark:bg-gray-800 dark:text-red-400 text-wrap"
           >
-          <span class="font-semibold">Cause :</span>
+          <span class="font-semibold">Technical details (for support):</span>
           <span class="text-start block break-all">{{ this.mensaje.logMessage }}</span>
         </div>
       }

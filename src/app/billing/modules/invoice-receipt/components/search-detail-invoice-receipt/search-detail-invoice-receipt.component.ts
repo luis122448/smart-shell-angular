@@ -219,7 +219,7 @@ export class SearchDetailInvoiceReceiptComponent {
         width: '400px',
         data: {
           status: 1,
-          message: `Are you sure to cancel the document ${row.serie} - ${row.numdoc}?`,
+          message: `Cancel document ${row.serie}-${row.numdoc}?`,
         },
       }
     );
@@ -255,7 +255,7 @@ export class SearchDetailInvoiceReceiptComponent {
         width: '400px',
         data: {
           status: 1,
-          message: `Are you sure to delete the document ${row.serie} - ${row.numdoc}?`,
+          message: `Delete document ${row.serie}-${row.numdoc}? This action cannot be undone.`,
         },
       }
     );

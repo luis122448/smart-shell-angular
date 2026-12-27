@@ -1,59 +1,46 @@
-<section class="flex h-full w-full rounded-full">
-  <article [class.display-none]="!isOpenSidebar" class="relative">
-    <input
-      type="checkbox"
-      name="themeSwitcher"
-      id="themeSwitcher"
-      class="hidden"
-      (click)="onChange(true)"
+@if (variant === 'pill') {
+  <section class="flex h-full w-full rounded-full">
+    <article class="relative">
+      <input
+        type="checkbox"
+        name="themeSwitcher"
+        id="themeSwitcher"
+        class="hidden"
+        [checked]="isDark"
+        (click)="onChange(true)"
       />
-    <label for="themeSwitcher" class="relative cursor-pointer">
-      <div class="flex h-10 w-24 items-center rounded-full bg-gray-300">
-        <fa-icon
-          [icon]="faSun"
-          [class.light]="!isDark"
-          class="absolute left-2 z-10 p-2"
-          size="lg"
-        ></fa-icon>
-        <div
-          class="switchball absolute left-2 h-8 w-8 rounded-full bg-white shadow"
-        ></div>
-        <fa-icon
-          [icon]="faMoon"
-          [class.dark]="isDark"
-          class="absolute right-2 z-10 p-2"
-          size="lg"
-        ></fa-icon>
-      </div>
-    </label>
-    <!-- <span class="menu-sidebar-text" [class.display-none]="!openSidebar">{{ isDark ? 'Dark Mode' : 'Ligth Mode' }}</span> -->
-  </article>
-  <article [class.display-none]="isOpenSidebar" class="menu-sidebar">
-    <div
-      for="themeSwitcher"
-      class="menu-siderbar-icon"
-      >
-      @switch (this.isDark) {
-        @case (false) {
-          <fa-icon
-            [icon]="faSun"
-            [class.light]="!isDark"
-            class="icon-operac"
-            size="lg"
-          ></fa-icon>
-        }
-        @case (true) {
-          <fa-icon
-            [icon]="faMoon"
-            [class.dark-alternative]="isDark"
-            class="icon-operac"
-            size="lg"
-          ></fa-icon>
-        }
+      <label for="themeSwitcher" class="relative cursor-pointer" [title]="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
+        <div class="flex h-10 w-24 items-center rounded-full bg-gray-300 dark:bg-slate-700">
+          <fa-icon [icon]="faSun" [class.light]="!isDark" class="absolute left-2 z-10 p-2" size="lg"></fa-icon>
+          <div class="switchball absolute left-2 h-8 w-8 rounded-full bg-white shadow"></div>
+          <fa-icon [icon]="faMoon" [class.dark]="isDark" class="absolute right-2 z-10 p-2" size="lg"></fa-icon>
+        </div>
+      </label>
+    </article>
+  </section>
+} @else {
+  <button
+    type="button"
+    class="menu-sidebar"
+    [title]="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+    (click)="onChange(true)"
+  >
+    <div class="menu-siderbar-icon">
+      @if (isDark) {
+        <fa-icon [icon]="faMoon" class="icon-operac dark-alternative" size="lg"></fa-icon>
+      } @else {
+        <fa-icon [icon]="faSun" class="icon-operac light" size="lg"></fa-icon>
       }
     </div>
-    <span class="menu-sidebar-text" [class.display-none]="isOpenSidebar">{{
-      isDark ? "Dark Mode" : "Ligth Mode"
-    }}</span>
-  </article>
-</section>
+    <span class="menu-sidebar-text" [class.display-none]="!isOpenSidebar">
+      {{ isDark ? "Dark mode" : "Light mode" }}
+    </span>
+    <span
+      class="ml-auto inline-flex h-4 w-7 shrink-0 items-center rounded-full bg-slate-300 p-0.5 transition-colors dark:bg-sky-700"
+      [class.display-none]="!isOpenSidebar"
+      aria-hidden="true"
+    >
+      <span class="h-3 w-3 rounded-full bg-white shadow transition-transform" [class.translate-x-3]="isDark"></span>
+    </span>
+  </button>
+}

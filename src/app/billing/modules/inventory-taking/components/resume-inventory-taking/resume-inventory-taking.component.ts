@@ -104,9 +104,17 @@ export class ResumeInventoryTakingComponent {
     });
   }
 
+  // True while a register/modify request is in flight: blocks double clicks on Save
+  isSaving = false;
+
   async save() {
+    if (this.isSaving) {
+      return;
+    }
+    this.isSaving = true;
     const response = await this.calculate();
     if (!response) {
+      this.isSaving = false;
       return;
     }
     const documentInvoiceHeader = this.dataHeaderSource.get();
@@ -124,7 +132,9 @@ export class ResumeInventoryTakingComponent {
     this.documentInventoryTakingService
       .postRegisterDocument(header, details)
       .subscribe({
+        error: () => (this.isSaving = false),
         next: (data) => {
+          this.isSaving = false;
           if (data.status <= 0) {
             this.dialog.open(DialogErrorAlertComponent, {
               width: '400px',
@@ -154,7 +164,9 @@ export class ResumeInventoryTakingComponent {
     this.documentInventoryTakingService
       .putModifyDocument(header, details)
       .subscribe({
+        error: () => (this.isSaving = false),
         next: (data) => {
+          this.isSaving = false;
           if (data.status <= 0) {
             this.dialog.open(DialogErrorAlertComponent, {
               width: '400px',

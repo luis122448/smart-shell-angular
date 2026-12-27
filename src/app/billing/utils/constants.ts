@@ -13,7 +13,7 @@ export const NoDataFoundMessageDialog: DialogMessage = {
   width: '400px',
   data: {
     status: 0,
-    message: 'No se encontraron resultados!'
+    message: 'No records match your search.'
   }
 }
 
@@ -21,7 +21,7 @@ export const NoJpgFormatImage: DialogMessage = {
   width: '400px',
   data: {
     status: -3,
-    message: 'Formato Incorrecto!, Solo se aceptan imagenes en formato jpg'
+    message: 'Invalid image format. Only JPG images are accepted.'
   }
 }
 
@@ -29,7 +29,7 @@ export const NoFormatCorrect: DialogMessage = {
   width: '400px',
   data: {
     status: -3,
-    message: 'Formato Incorrecto!, Solo se aceptan imagenes en formato jpg'
+    message: 'Invalid image format. Only JPG images are accepted.'
   }
 }
 

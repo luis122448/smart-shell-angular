@@ -12,6 +12,8 @@ import { DefaultValuesService } from 'src/app/auth/services/default-values.servi
 export class ThemeSwitcherComponent implements OnChanges{
 
   @Input() openSidebar: boolean = false;
+  /** 'pill': sun/moon toggle (login page); 'menu': sidebar menu row */
+  @Input() variant: 'pill' | 'menu' = 'menu';
   faSun = faSun
   faMoon = faMoon
   isDark = true;

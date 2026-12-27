@@ -45,10 +45,7 @@ export class DialogAllListPriceComponent implements OnInit {
             data: data,
           });
         } else {
-          this.matSnackBar.openFromComponent(
-            MatsnackbarSuccessComponent,
-            MatSnackBarSuccessConfig
-          );
+          // Loading a list is not an action: no "Success" toast here
           // Keep the cached price lists (used by the "List Price Code" dropdowns and the
           // article price tab) in sync after create / update / delete
           this.refreshCachedListPrices(data.list ?? []);
@@ -74,7 +71,7 @@ export class DialogAllListPriceComponent implements OnInit {
       width: '400px',
       data: {
         status: 0,
-        message: `Are you sure to delete price list ${row.codlistprice} - ${row.descri} ? This action is not reversible`,
+        message: `Delete price list ${row.codlistprice} - ${row.descri}? This action cannot be undone.`,
       },
     });
     dialogRef.closed.subscribe({

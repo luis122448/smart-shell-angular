@@ -28,7 +28,14 @@ export class LayoutInvoiceReceiptComponent{
 
   isNewDocument($event:boolean){
     this.isEditDocumentValue = undefined
-    this.isNewDocumentValue = $event
+    if (!$event) {
+      return
+    }
+    // Pulse the flag (true -> false) so every "new document" request is seen by the
+    // children's ngOnChanges. Leaving it at true made the next reset (e.g. after a save)
+    // a no-op, and the saved document stayed on screen and could be saved again.
+    this.isNewDocumentValue = true
+    setTimeout(() => this.isNewDocumentValue = false)
   }
 
   isModifyDocument($event:number){

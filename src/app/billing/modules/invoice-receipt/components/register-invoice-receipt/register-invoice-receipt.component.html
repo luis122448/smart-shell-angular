@@ -297,14 +297,15 @@
           </select>
         </div>
         <div class="grid grid-cols-3 items-center">
-          <label for="refere" class="text-inline">{{
+          <label for="refere" class="text-inline" [class.label-required]="isCreditNote">{{
             "REFERENCE" | translate
           }}</label>
           <input
             name="refere"
             type="text"
             class="input-default col-span-2"
-            placeholder="{{ 'REFERENCE' | translate }}"
+            [class.input-invalid]="isInputInvalid('refere')"
+            placeholder="{{ isCreditNote ? 'F001-15 / B001-10' : ('REFERENCE' | translate) }}"
             formControlName="refere"
           />
         </div>

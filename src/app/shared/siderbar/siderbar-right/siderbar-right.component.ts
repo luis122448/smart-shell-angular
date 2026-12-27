@@ -1,19 +1,22 @@
 import { Component } from '@angular/core';
-import { faMagnifyingGlass, faUsers, faCartFlatbed, faCommentsDollar,faIdBadge,
-  faClipboardList, faTruckArrowRight, faCreditCard, faSquareXmark } from '@fortawesome/free-solid-svg-icons';
-import { Dialog, DialogRef } from '@angular/cdk/dialog';
-import { BusinessPartner } from '@billing-models/business-partner.model';
-import { DialogAllClienteComponent } from '@billing-module-business-partner/pages/dialog-all-cliente/dialog-all-cliente.component';
-import { DialogCrudExchangeRateComponent } from '@billing-module-exchange-rate/pages/dialog-crud-exchange-rate/dialog-crud-exchange-rate.component';
-import { DialogAllInventoryArticleComponent } from '../../../billing/modules/inventory-article/components/dialog-all-inventario-articulo/dialog-all-inventario-articulo.component';
-import { DialogDefaultConfig } from '@billing-utils/constants';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+  faMagnifyingGlass, faUsers, faCartFlatbed, faCommentsDollar, faIdBadge,
+  faClipboardList, faTruckArrowRight, faCreditCard, faSquareXmark, faRightFromBracket,
+} from '@fortawesome/free-solid-svg-icons';
+import { Dialog } from '@angular/cdk/dialog';
 import { DialogDeleteQuestionComponent } from '@shared-components/dialog-delete-question/dialog-delete-question.component';
 import { AuthService } from 'src/app/auth/services/auth.service';
 import { Router } from '@angular/router';
-import { DialogAllListPriceComponent } from '@billing/modules/list-price/components/dialog-all-list-price/dialog-all-list-price.component';
 import { DialogErrorAlertComponent } from '@shared/components/dialog-error-alert/dialog-error-alert.component';
-import { DialogAllSellerComponent } from '@billing/modules/seller/components/dialog-all-seller/dialog-all-seller.component';
+import { SidebarActionsService } from '../sidebar-actions.service';
 
+interface SidebarMenuItem {
+  label: string; // i18n key
+  icon: IconDefinition;
+  action: () => void;
+  soon?: boolean;
+}
 
 @Component({
   selector: 'app-siderbar-right',
@@ -31,52 +34,64 @@ export class SiderbarRightComponent {
   faCreditCard = faCreditCard
   faTruckArrowRight = faTruckArrowRight
   faSquareXmark = faSquareXmark
+  faRightFromBracket = faRightFromBracket
   openSidebar = false;
+
+  maintenanceItems: SidebarMenuItem[] = [
+    { label: 'EXCHANGE_RATE', icon: faCommentsDollar, action: () => this.openDialogExchangeRate() },
+    { label: 'CLIENTS_BUSINESS_PARTNERS', icon: faUsers, action: () => this.openDialogBusinessPartner() },
+    { label: 'INVENTORY_AND_ARTICLES', icon: faCartFlatbed, action: () => this.openDialogArticle() },
+    { label: 'PRICE_LISTS', icon: faClipboardList, action: () => this.openDialogListPrice() },
+    { label: 'TRANSPORT', icon: faTruckArrowRight, action: () => this.openDialogTransport(), soon: true },
+    { label: 'SELLER', icon: faIdBadge, action: () => this.openDialogSeller() },
+    { label: 'PAYMENT_CONDITION', icon: faCreditCard, action: () => this.openDialogPaymentCondition(), soon: true },
+  ];
 
   constructor(
     private dialog: Dialog,
-    private authService:AuthService,
-    private router: Router
+    private authService: AuthService,
+    private router: Router,
+    private sidebarActions: SidebarActionsService,
   ){}
 
   openDialogBusinessPartner(){
-    this.dialog.open<BusinessPartner>(DialogAllClienteComponent,DialogDefaultConfig)
+    this.sidebarActions.openBusinessPartner();
   }
 
   openDialogExchangeRate(){
-    this.dialog.open(DialogCrudExchangeRateComponent,DialogDefaultConfig)
+    this.sidebarActions.openExchangeRate();
   }
 
   openDialogArticle(){
-    this.dialog.open(DialogAllInventoryArticleComponent,DialogDefaultConfig)
+    this.sidebarActions.openArticle();
   }
 
   openDialogListPrice(){
-    this.dialog.open(DialogAllListPriceComponent,DialogDefaultConfig)
+    this.sidebarActions.openListPrice();
   }
 
   openDialogTransport(){
     this.dialog.open(DialogErrorAlertComponent,{
       width: '400px',
-      data: { status: -1, message: 'Functionality not available' }
+      data: { status: -1, message: 'This option is not available yet.' }
     })
   }
 
   openDialogSeller(){
-    this.dialog.open(DialogAllSellerComponent,DialogDefaultConfig)
+    this.sidebarActions.openSeller();
   }
 
   openDialogPaymentCondition(){
     this.dialog.open(DialogErrorAlertComponent,{
       width: '400px',
-      data: { status: -1, message: 'Functionality not available' }
+      data: { status: -1, message: 'This option is not available yet.' }
     })
   }
 
   openDialogSesion(){
     const dialogCloseSesion = this.dialog.open(DialogDeleteQuestionComponent,{
       width: '400px',
-      data: { status: -1, message: 'Esta seguro de cerrar sesión ?' }
+      data: { status: -1, message: 'Are you sure you want to sign off?' }
     })
     dialogCloseSesion.closed
     .subscribe(data =>{

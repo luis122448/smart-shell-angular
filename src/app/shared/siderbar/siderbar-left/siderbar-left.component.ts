@@ -9,6 +9,7 @@ import {
   faUserTag,
   faMagnifyingGlass,
   faFilm,
+  faChevronDown,
 } from '@fortawesome/free-solid-svg-icons';
 import { faGithubSquare, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 import { Router } from '@angular/router';
@@ -18,6 +19,10 @@ import { User } from '@billing-models/user.model';
 import { IMAGENOUPLOAD } from '@billing-utils/constants';
 import { DefaultValuesService } from 'src/app/auth/services/default-values.service';
 import { UserService } from '@billing-services/user.service';
+import { SidebarActionsService, SidebarSearchEntry } from '../sidebar-actions.service';
+
+/** Public demo accounts shown with a "Demo profile" badge */
+const DEMO_USERS = ['ADMIN', 'TEST'];
 
 @Component({
   selector: 'app-siderbar-left',
@@ -28,6 +33,11 @@ export class SiderbarLeftComponent implements OnInit {
   faMagnifyingGlass = faMagnifyingGlass;
   faGithubSquare = faGithubSquare;
   faLinkedin = faLinkedin;
+  faChevronDown = faChevronDown;
+  searchQuery = '';
+  searchFocused = false;
+  searchIndex = 0;
+  searchResults: SidebarSearchEntry[] = [];
   openSidebar = false;
   baseUrl: string;
   user: User | undefined | null = null;
@@ -63,7 +73,7 @@ export class SiderbarLeftComponent implements OnInit {
           icon: faPenToSquare,
         },
         {
-          rotulo: 'inventory-taking',
+          rotulo: 'Inventory Taking',
           id: '',
           link: 'billing/inventory-taking',
           icon: faChartLine,
@@ -106,7 +116,8 @@ export class SiderbarLeftComponent implements OnInit {
     private router: Router,
     private location: Location,
     private defaultValuesService: DefaultValuesService,
-    private userService: UserService
+    private userService: UserService,
+    private sidebarActions: SidebarActionsService,
   ) {
     this.baseUrl = this.location.prepareExternalUrl('/');
     this.user = this.defaultValuesService.getLocalStorageValue('user')[0];
@@ -135,5 +146,67 @@ export class SiderbarLeftComponent implements OnInit {
     this.router.navigateByUrl(redirectUrl); // Redirigir a la URL especificada
   }
 
-  onSearch() {}
+  get hasImage(): boolean {
+    return !!this.user?.image;
+  }
+
+  get displayName(): string {
+    const name = [this.user?.nombre, this.user?.apepat, this.user?.apemat]
+      .map((part) => (part ?? '').trim())
+      .filter((part) => part.length > 0)
+      .join(' ');
+    return name || this.user?.coduser || 'Guest';
+  }
+
+  get initials(): string {
+    const words = this.displayName.split(/\s+/).filter((w) => w.length > 0);
+    return words.slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
+  }
+
+  get isDemoProfile(): boolean {
+    return DEMO_USERS.includes((this.user?.coduser ?? '').toUpperCase());
+  }
+
+  isGroupActive(item: { subMenu: { link: string }[] }): boolean {
+    return item.subMenu.some((sub) => this.router.url.startsWith('/' + sub.link));
+  }
+
+  // Menu search: matches every typed word against label, group and keywords (accent-insensitive)
+  private normalize(text: string): string {
+    return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  onSearchInput(value: string) {
+    this.searchQuery = value;
+    this.searchIndex = 0;
+    const words = this.normalize(value).split(/\s+/).filter((w) => w.length > 0);
+    this.searchResults = words.length === 0 ? [] : this.sidebarActions.searchEntries.filter((entry) => {
+      const haystack = this.normalize(`${entry.label} ${entry.group} ${entry.keywords}`);
+      return words.every((w) => haystack.includes(w));
+    });
+  }
+
+  onSearchKeydown(event: KeyboardEvent, input: HTMLInputElement) {
+    const total = this.searchResults.length;
+    if (event.key === 'ArrowDown' && total) {
+      event.preventDefault();
+      this.searchIndex = (this.searchIndex + 1) % total;
+    } else if (event.key === 'ArrowUp' && total) {
+      event.preventDefault();
+      this.searchIndex = (this.searchIndex - 1 + total) % total;
+    } else if (event.key === 'Enter' && total) {
+      event.preventDefault();
+      this.runSearchEntry(this.searchResults[this.searchIndex], input);
+    } else if (event.key === 'Escape') {
+      this.onSearchInput('');
+      input.blur();
+    }
+  }
+
+  runSearchEntry(entry: SidebarSearchEntry, input: HTMLInputElement) {
+    this.onSearchInput('');
+    input.value = '';
+    input.blur();
+    entry.run();
+  }
 }

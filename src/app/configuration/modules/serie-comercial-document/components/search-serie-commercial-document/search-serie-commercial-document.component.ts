@@ -91,7 +91,7 @@ export class SearchSerieCommercialDocumentComponent implements OnInit {
       width: '400px',
       data: {
         status: 0,
-        message: `Are you sure to delete serie commercial document ${row.serie} - ${row.descri} ? This action is not reversible!`,
+        message: `Delete series ${row.serie} - ${row.descri}? This action cannot be undone.`,
       },
     });
     dialogRef.closed.subscribe({

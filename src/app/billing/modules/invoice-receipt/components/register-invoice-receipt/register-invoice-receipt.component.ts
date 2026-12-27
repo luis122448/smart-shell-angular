@@ -28,6 +28,9 @@ import { DocumentInvoice } from '@billing-models/document-invoice.model';
 import { MyDate } from '@billing-utils/date';
 import {DocumentInvoiceReceiptService} from "@billing-services/document-invoice-receipt.service";
 
+// Document type code of credit notes (TBL_TYPE_COMMERCIAL_DOCUMENT)
+const CREDIT_NOTE = 7;
+
 @Component({
   selector: 'app-register-invoice-receipt',
   templateUrl: './register-invoice-receipt.component.html',
@@ -95,6 +98,15 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
       observ: ['', []],
       commen: ['', []],
     });
+    // Keep the shared header in sync with every edit (reference, observation, serie,
+    // reason...), not only with the fields that have a (change) handler. Merge so the
+    // totals calculated by the resume component are kept.
+    this.formDocumentHeader.valueChanges.subscribe(() => {
+      this.dataHeaderSource.getPush({
+        ...this.dataHeaderSource.get(),
+        ...this.formDocumentHeader.getRawValue(),
+      });
+    });
   }
 
   constructor(
@@ -126,12 +138,14 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['isNewDocument'] && changes['isNewDocument'].currentValue === true) {
+      this.loadDocumentTypeOptions(1);
       this.buildForm(0,1, this.defaultSeries?.serie, this.defaultReason?.reacomdoc);
       this.formDocumentHeader.markAllAsTouched();
     }
     if (changes['isEditDocumentValue'] && changes['isEditDocumentValue'].currentValue !== undefined) {
       const dataHeaderDocument = changes['isEditDocumentValue'].currentValue.header;
       this.buildForm(dataHeaderDocument.numint,dataHeaderDocument.typcomdoc, dataHeaderDocument.serie, dataHeaderDocument.reacomdoc);
+      this.loadDocumentTypeOptions(dataHeaderDocument.typcomdoc);
       this.dataHeaderSource.getInit(dataHeaderDocument);
       this.formDocumentHeader.patchValue({
         ...dataHeaderDocument,
@@ -155,7 +169,7 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
       if (!(exchangerate > 0)) {
         this.dialog.open(DialogErrorAlertComponent, {
           width: '400px',
-          data: { status: -3, message: 'The exchange rate was not found for the selected date' }
+          data: { status: -3, message: 'There is no exchange rate for the selected date. Register it in Exchange Rate and try again.' }
         });
       }
       this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegister(exchangerate > 0);
@@ -187,7 +201,7 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
         width: '400px',
         data: {
           status: -3,
-          message: 'Document Type, Series and Reason are Required!',
+          message: 'Select the document type, series and reason before continuing.',
         },
       });
       return;
@@ -275,12 +289,37 @@ export class RegisterInvoiceReceiptComponent implements OnInit, OnChanges {
 
   changeTypcomdoc(event: any) {
     const typcomdoc: number = parseInt(event.target.value);
+    this.loadDocumentTypeOptions(typcomdoc);
+    // Preselect the default serie/reason of the new document type
+    this.formDocumentHeader.patchValue({
+      serie: this.series.find((data) => data.defaul === 'Y')?.serie ?? this.series[0]?.serie,
+      reacomdoc: this.reasons.find((data) => data.defaul === 'Y')?.reacomdoc ?? this.reasons[0]?.reacomdoc,
+    });
+    this.dataHeaderSource.getPush(this.formDocumentHeader.getRawValue());
+  }
+
+  /**
+   * Series and reasons depend on the document type. Credit notes (7) move goods/amounts
+   * back in (INOUT 0) and must reference the invoice/receipt they correct.
+   */
+  get isCreditNote(): boolean {
+    return Number(this.formDocumentHeader?.get('typcomdoc')?.value) === CREDIT_NOTE;
+  }
+
+  private loadDocumentTypeOptions(typcomdoc: number) {
+    const inout = typcomdoc === CREDIT_NOTE ? 0 : 1;
     this.series = this.defaultValuesService
       .getLocalStorageValue('series')
       .filter((data) => data.typcomdoc === typcomdoc);
     this.reasons = this.defaultValuesService
       .getLocalStorageValue('reasons')
-      .filter((data) => data.typcomdoc === typcomdoc && data.inout === 1);
+      .filter((data) => data.typcomdoc === typcomdoc && data.inout === inout);
+    if (this.formDocumentHeader) {
+      this.formDocumentHeader.get('inout')?.setValue(inout);
+      const refere = this.formDocumentHeader.get('refere');
+      refere?.setValidators(typcomdoc === CREDIT_NOTE ? [Validators.required] : []);
+      refere?.updateValueAndValidity();
+    }
   }
 
   onIncigvChange(event: any) {

@@ -32,7 +32,7 @@ export class ExchangeRateService {
         map((data) => {
           if (data.statusCode == 400) {
             throw new Error(
-              'The exchange rate was not found for the selected date'
+              'There is no exchange rate for the selected date. Register it in Exchange Rate and try again.'
             );
           }
           if (data.statusCode !== 200) {

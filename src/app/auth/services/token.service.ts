@@ -74,8 +74,8 @@ export class TokenService {
     if (!token) {
       return {
         status: -3,
-        message: 'Sesion eliminada, vuelva a iniciar sesion',
-        logMessage: 'Token de Refresco no encontrado en las Cookies',
+        message: 'Your session has expired. Please sign in again.',
+        logMessage: 'Refresh token not found in cookies',
         logUser: 'System',
         logTime: new Date(),
         object: false,
@@ -89,8 +89,8 @@ export class TokenService {
       if (tokenDate.getTime() < today.getTime()) {
         return {
           status: -3,
-          message: 'Sesion eliminada, vuelva a iniciar sesion',
-          logMessage: `Token de Refresco ha expirado el ${tokenDate} y la hora del sistema es ${today}`,
+          message: 'Your session has expired. Please sign in again.',
+          logMessage: `Refresh token expired at ${tokenDate} (system time ${today})`,
           logUser: 'System',
           logTime: new Date(),
           object: false,
@@ -98,8 +98,8 @@ export class TokenService {
       } else {
         return {
           status: 1,
-          message: 'Token de Refresco Valido',
-          logMessage: 'Token de Refresco Valido',
+          message: 'Refresh token is valid',
+          logMessage: 'Refresh token is valid',
           logUser: 'System',
           logTime: new Date(),
           object: true,
@@ -108,8 +108,8 @@ export class TokenService {
     }
     return {
       status: -3,
-      message: 'Sesion eliminada, vuelva a iniciar sesion',
-      logMessage: 'Token de Refresco no se ha podido generar',
+      message: 'Your session has expired. Please sign in again.',
+      logMessage: 'Refresh token could not be generated',
       logUser: 'System',
       logTime: new Date(),
       object: false,

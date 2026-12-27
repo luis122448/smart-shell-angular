@@ -1,156 +1,159 @@
-<main class="space-y-4">
-  <section class="flex flex-col items-center justify-center space-y-2">
-    <h3
-      class="text-center text-3xl font-extrabold leading-normal tracking-tight dark:text-gray-200 sm:text-4xl"
-    >
-      <span class="text-sky-900 dark:text-sky-700">BBG</span> Software
+<main class="space-y-5">
+  <header class="space-y-1">
+    <h3 class="m-0 pb-3 text-2xl font-extrabold tracking-tight text-slate-800 dark:text-gray-100">
+      <span class="text-sky-800 dark:text-sky-500">BBG</span> Software
     </h3>
-  </section>
+    @if (LoginIn) {
+      <p class="m-0 text-lg font-semibold text-slate-700 dark:text-slate-200">Welcome back</p>
+      <p class="m-0 text-sm text-slate-500 dark:text-slate-400">Sign in with your credentials to continue</p>
+    } @else {
+      <p class="m-0 text-lg font-semibold text-slate-700 dark:text-slate-200">Verify your access</p>
+      <p class="m-0 text-sm text-slate-500 dark:text-slate-400">Enter the 6-digit code shown at the top of the screen</p>
+    }
+  </header>
+
   @if (LoginIn) {
-  <section>
-    <form
-      [formGroup]="fromAuthLogin"
-      novalidate
-      class="flex w-full flex-col items-center justify-around space-y-2"
-      (ngSubmit)="doLogin()"
-    >
-      <section>
-        <section>
-          <div class="relative flex w-[360px] justify-around md:w-[280px]">
-            <input
-              #nameInput
-              formControlName="company"
-              placeholder="Enter Company"
-              [class.input-invalid]="isInputInvalid('company')"
-              type="text"
-              class="input-login"
-            />
-            <button
-              type="button"
-              class="-z-1 absolute right-3 top-1/2 -translate-y-1/2"
-              (click)="nameInput.focus()"
-            >
-              <fa-icon [icon]="faAddressCard"></fa-icon>
-            </button>
-          </div>
-          <app-alert-standard [class.invisible]="!isInputInvalid('company')">
-            {{ "COMPANY_IS_REQUIRED" | translate }}
-          </app-alert-standard>
-        </section>
-        <section class="relative flex w-[360px] justify-around md:w-[280px]">
+    <form [formGroup]="fromAuthLogin" novalidate class="flex w-full flex-col space-y-4" (ngSubmit)="doLogin()">
+      <div class="login-field">
+        <label for="login-company" class="login-label">Company code</label>
+        <div class="relative">
+          <fa-icon class="login-input-icon" [icon]="faBuilding"></fa-icon>
           <input
-            #nameInput
+            id="login-company"
+            formControlName="company"
+            placeholder="0000000001"
+            autocomplete="organization"
+            [class.input-invalid]="isInputInvalid('company')"
+            type="text"
+            class="input-login"
+          />
+        </div>
+        @if (isInputInvalid('company')) {
+          <app-alert-standard class="text-xs">{{ "COMPANY_IS_REQUIRED" | translate }}</app-alert-standard>
+        }
+      </div>
+
+      <div class="login-field">
+        <label for="login-user" class="login-label">User</label>
+        <div class="relative">
+          <fa-icon class="login-input-icon" [icon]="faUser"></fa-icon>
+          <input
+            id="login-user"
             formControlName="coduser"
-            placeholder="Enter Code User"
+            placeholder="e.g. TEST"
+            autocomplete="username"
             [class.input-invalid]="isInputInvalid('coduser')"
             type="text"
             class="input-login"
           />
-          <button
-            type="button"
-            class="-z-1 absolute right-3 top-1/2 -translate-y-1/2"
-            (click)="nameInput.focus()"
-          >
-            <fa-icon [icon]="faPen"></fa-icon>
-          </button>
-        </section>
-        <app-alert-standard [class.invisible]="!isInputInvalid('coduser')">{{
-          "CODE_USER_IS_REQUIRED" | translate
-        }}</app-alert-standard>
-      </section>
-      <section>
-        <div class="relative flex w-[360px] justify-around md:w-[280px]">
+        </div>
+        @if (isInputInvalid('coduser')) {
+          <app-alert-standard class="text-xs">{{ "CODE_USER_IS_REQUIRED" | translate }}</app-alert-standard>
+        }
+      </div>
+
+      <div class="login-field">
+        <label for="login-password" class="login-label">Password</label>
+        <div class="relative">
+          <fa-icon class="login-input-icon" [icon]="faLock"></fa-icon>
           <input
+            id="login-password"
             formControlName="password"
-            placeholder="Enter password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
             [class.input-invalid]="isInputInvalid('password')"
             [type]="showPassword ? 'text' : 'password'"
-            class="input-login"
+            class="input-login pr-10"
           />
           <button
             type="button"
-            class="-z-1 absolute right-3 top-1/2 -translate-y-1/2"
+            class="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-slate-500 hover:text-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 dark:text-slate-400 dark:hover:text-sky-400"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
             (click)="showPassword = !showPassword"
           >
             <fa-icon [icon]="showPassword ? faEye : faEyeSlash"></fa-icon>
           </button>
         </div>
-        <app-alert-standard [class.invisible]="!isInputInvalid('password')">{{
-          "SPECIFY_YOUR_PASSWORD" | translate
-        }}</app-alert-standard>
-      </section>
-      <section class="flex justify-center">
-        <app-button-standard typeBtn="submit" colorBtn="sky" optionBtn="go">
-          {{ "LOGIN" | translate }}</app-button-standard
-        >
-      </section>
-    </form>
-  </section>
-  } @else {
-  <div class="flex w-full flex-col items-center justify-around space-y-2">
-    <form [formGroup]="formVerifyCode">
-      <section>
-        <div class="relative flex w-[360px] justify-around md:w-[280px]">
-          <input
-            #nameInput
-            formControlName="company"
-            type="text"
-            class="input-login"
-          />
-        </div>
-        <app-alert-standard class="invisible"></app-alert-standard>
-      </section>
-      <section>
-        <div class="relative flex w-[360px] justify-around md:w-[280px]">
-          <input
-            #nameInput
-            formControlName="coduser"
-            type="text"
-            class="input-login"
-          />
-        </div>
-        <app-alert-standard class="invisible"></app-alert-standard>
-      </section>
-    </form>
-    <section>
-      <div class="flex w-[360px] justify-around space-x-3 md:w-[280px]">
-        @for (i of [0, 1, 2, 3, 4, 5]; track i) {
-        <input
-          [id]="i"
-          type="text"
-          class="input-login"
-          [(ngModel)]="verificationCode[i]"
-          (input)="onCodeInputChange(i, $event)"
-          (keyup.enter)="doVerifyCode()"
-          (keyup.backspace)="onBackspace(i, $event)"
-          maxlength="1"
-        />
+        @if (isInputInvalid('password')) {
+          <app-alert-standard class="text-xs">{{ "SPECIFY_YOUR_PASSWORD" | translate }}</app-alert-standard>
         }
       </div>
-      <app-alert-standard [class.invisible]="!isInputInvalidVerify('code')">{{
-        "VERIFICATION_CODE_IS_REQUIRED" | translate
-      }}</app-alert-standard>
-    </section>
-    <section class="flex justify-center">
-      <app-button-standard
-        typeBtn="button"
-        colorBtn="sky"
-        (click)="doVerifyCode()"
-        optionBtn="go"
-      >
-        {{ "LOGIN" | translate }}</app-button-standard
-      >
-    </section>
-  </div>
-  }
-  <section>
-    <hr class="border-r-default my-4" />
-    <div
-      class="flex flex-col items-center justify-center space-x-0 space-y-2 md:flex-row md:space-x-2 md:space-y-0"
-    >
-      <!-- <a routerLink="/forgot-password" class="text-blue-600">Contraseña?</a> -->
-      <!-- <span class="hidden text-gray-500 md:block">•</span> -->
-      <!-- <a routerLink="/register" class="text-blue-600">Nuevo Usuario?</a> -->
+
+      <button type="submit" class="login-submit !mt-6">
+        <fa-icon [icon]="faRightToBracket"></fa-icon>
+        <span>{{ "LOGIN" | translate }}</span>
+      </button>
+    </form>
+
+    <!-- Demo access hint: click to fill the demo credentials -->
+    <div class="flex items-center gap-3">
+      <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
+      <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Demo access</span>
+      <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
     </div>
-  </section>
+    <button
+      type="button"
+      class="login-demo-card group"
+      title="Click to fill the demo credentials"
+      (click)="fillDemoCredentials()"
+    >
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-300">
+        <fa-icon [icon]="faKey"></fa-icon>
+      </span>
+      <span class="flex flex-1 flex-col text-left">
+        <span class="text-xs text-slate-500 dark:text-slate-400">
+          User <b class="font-mono font-semibold text-sky-800 dark:text-sky-300">{{ demoUser }}</b>
+          &nbsp;&middot;&nbsp; Pass <b class="font-mono font-semibold text-sky-800 dark:text-sky-300">{{ demoPassword }}</b>
+        </span>
+        <span class="text-[11px] text-slate-400 group-hover:text-sky-700 dark:group-hover:text-sky-400">
+          Click to fill the form
+        </span>
+      </span>
+      <fa-icon class="text-slate-400 group-hover:text-sky-700 dark:group-hover:text-sky-400" [icon]="faArrowRight"></fa-icon>
+    </button>
+  } @else {
+    <div class="flex w-full flex-col">
+      <form [formGroup]="formVerifyCode" class="grid grid-cols-2 gap-3">
+        <div class="login-field">
+          <label for="verify-company" class="login-label">Company code</label>
+          <div class="relative">
+            <fa-icon class="login-input-icon" [icon]="faBuilding"></fa-icon>
+            <input id="verify-company" formControlName="company" type="text" class="input-login" />
+          </div>
+        </div>
+        <div class="login-field">
+          <label for="verify-user" class="login-label">User</label>
+          <div class="relative">
+            <fa-icon class="login-input-icon" [icon]="faUser"></fa-icon>
+            <input id="verify-user" formControlName="coduser" type="text" class="input-login" />
+          </div>
+        </div>
+      </form>
+      <div class="login-field mt-4">
+        <label class="login-label">Verification code</label>
+        <div class="flex w-full justify-between gap-2">
+          @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+            <input
+              [id]="i"
+              type="text"
+              inputmode="numeric"
+              class="input-login input-login-code"
+              [(ngModel)]="verificationCode[i]"
+              (input)="onCodeInputChange(i, $event)"
+              (keyup.enter)="doVerifyCode()"
+              (keyup.backspace)="onBackspace(i, $event)"
+              maxlength="1"
+            />
+          }
+        </div>
+        @if (isInputInvalidVerify('code')) {
+          <app-alert-standard class="text-xs">{{ "VERIFICATION_CODE_IS_REQUIRED" | translate }}</app-alert-standard>
+        }
+      </div>
+      <button type="button" class="login-submit mt-5" (click)="doVerifyCode()">
+        <fa-icon [icon]="faShieldHalved"></fa-icon>
+        <span>Verify and continue</span>
+      </button>
+    </div>
+  }
 </main>

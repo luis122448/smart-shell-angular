@@ -115,7 +115,7 @@ export class BasicAllExchangeRateComponent implements OnInit {
       width: '400px',
       data: {
         status: 0,
-        message: `Are you sure to delete the exchange rate ${this.formatDate(row.registdate)} ${row.origen} - ${row.destin} ? This action is not reversible`,
+        message: `Delete the exchange rate of ${this.formatDate(row.registdate)} (${row.origen} → ${row.destin})? This action cannot be undone.`,
       },
     });
     dialogRef.closed.subscribe((confirmed) => {

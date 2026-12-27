@@ -7,7 +7,10 @@ import { DialogErrorAlertComponent } from '@shared-components/dialog-error-alert
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatsnackbarSuccessComponent } from '@shared-components/matsnackbar-success/matsnackbar-success.component';
 import { MatSnackBarSuccessConfig } from '@billing-utils/constants';
-import { faPen, faEye, faEyeSlash, faAddressCard } from '@fortawesome/free-solid-svg-icons';
+import {
+  faPen, faEye, faEyeSlash, faAddressCard, faBuilding, faUser, faLock, faKey, faArrowRight,
+  faRightToBracket, faShieldHalved,
+} from '@fortawesome/free-solid-svg-icons';
 import { MatsnackbarMessageComponent } from '@shared-components/matsnackbar-message/matsnackbar-message.component';
 import { DefaultValuesService } from '../../services/default-values.service';
 import { MetadataModel } from "@auth/models/default-values.model";
@@ -25,6 +28,15 @@ export class LoginFormComponent {
   faEye = faEye;
   faEyeSlash = faEyeSlash;
   faAddressCard = faAddressCard;
+  faBuilding = faBuilding;
+  faUser = faUser;
+  faLock = faLock;
+  faKey = faKey;
+  faArrowRight = faArrowRight;
+  faRightToBracket = faRightToBracket;
+  faShieldHalved = faShieldHalved;
+  readonly demoUser = 'TEST';
+  readonly demoPassword = '1073741824';
   showPassword = false;
   LoginIn = true;
   verificationCode: string[] = new Array(6);
@@ -58,6 +70,14 @@ export class LoginFormComponent {
   ) {
     this.buildForm();
     this.buildFormVerify();
+  }
+
+  // UI helper: fill the public demo credentials shown in the "Demo access" card
+  fillDemoCredentials() {
+    this.fromAuthLogin.patchValue({ coduser: this.demoUser, password: this.demoPassword });
+    if (!this.company?.value) {
+      this.company?.setValue('0000000001');
+    }
   }
 
   isInputInvalid(fieldName: string): boolean {
@@ -173,7 +193,7 @@ export class LoginFormComponent {
     if (!metadata) {
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',
-        data: { status: -1, message: 'No metadata' },
+        data: { status: -1, message: 'The company settings could not be loaded. Please sign in again.' },
       });
       return;
     }

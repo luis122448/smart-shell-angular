@@ -20,8 +20,8 @@
       {{ "NEW" | translate }}
     </app-button-standard>
   </section>
-  <section class="section-table">
-    <article class="container-dialog-table-300">
+  <section class="section-table flex min-h-0 flex-col">
+    <article class="container-dialog-table-300 min-h-0 flex-1">
       <table
         class="main-dialog-table"
         cdk-table
@@ -64,7 +64,7 @@
         </ng-container>
         <ng-container cdkColumnDef="operac">
           <th class="header-cell" cdk-header-cell *cdkHeaderCellDef>
-            {{ "ACTION" | translate }}?
+            {{ "ACTION" | translate }}
           </th>
           <td class="row-operac-cell" cdk-cell *cdkCellDef="let row">
             @if (row.status === 'Y') {

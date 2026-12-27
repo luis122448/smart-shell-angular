@@ -144,7 +144,7 @@ export class BasicArticleListPriceComponent implements OnInit {
         width: '400px',
         data: {
           status: 1,
-          message: `Are you sure to delete the article ${row.codart} - ${row.desart}, this action is not reversible`,
+          message: `Delete article ${row.codart} - ${row.desart}? This action cannot be undone.`,
         },
       }
     );

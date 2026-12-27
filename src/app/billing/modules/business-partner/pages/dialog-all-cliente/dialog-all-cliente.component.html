@@ -1,6 +1,6 @@
 <main class="dialog-container">
   <section>
-    <h1 class="dialog-title">{{ "BUSINESS_NAME" | translate }}</h1>
+    <h1 class="dialog-title">{{ "CLIENTS_BUSINESS_PARTNERS" | translate }}</h1>
   </section>
   <section>
     <form [formGroup]="formSearchCliente">
@@ -82,8 +82,8 @@
       >
     </div>
   </section>
-  <section class="section-table">
-    <article class="container-dialog-table">
+  <section class="section-table flex min-h-0 flex-col">
+    <article class="container-dialog-table min-h-0 flex-1">
       <table class="main-dialog-table" cdk-table [dataSource]="dataSource">
         <tr
           class="header-table"

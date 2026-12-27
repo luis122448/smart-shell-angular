@@ -1,4 +1,4 @@
-#themeSwitcher:checked + label .switchball{
+#themeSwitcher:checked + label .switchball {
   background-color: transparent;
   transform: translateX(50px);
   transition: transform 0.4s ease-in-out;
@@ -11,7 +11,7 @@
 }
 
 .light {
-  color: #eab308;
+  color: #eab308 !important;
 }
 
 .dark {
@@ -19,9 +19,5 @@
 }
 
 .dark-alternative {
-  color: #9ca3af;
-}
-
-.display-none {
-  display: none;
+  color: #9ca3af !important;
 }

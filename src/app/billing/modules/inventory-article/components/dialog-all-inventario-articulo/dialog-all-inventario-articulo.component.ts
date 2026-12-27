@@ -140,7 +140,7 @@ export class DialogAllInventoryArticleComponent {
       width: '400px',
       data: {
         status: 0,
-        message: `Esta seguro de eliminar el Article ${row.codart}, esta acción no es reversible`,
+        message: `Delete article ${row.codart}? This action cannot be undone.`,
       },
     });
     dialogRef.closed.subscribe({
@@ -172,7 +172,7 @@ export class DialogAllInventoryArticleComponent {
       width: '400px',
       data: {
         status: 1,
-        message: `Esta seguro de re-activar el Article ${row.codart} ?`,
+        message: `Reactivate article ${row.codart}?`,
       },
     });
     dialogRef.closed.subscribe({

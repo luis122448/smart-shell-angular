@@ -175,7 +175,7 @@ export class SearchDetailInventoryTakingComponent {
         width: '400px',
         data: {
           status: 1,
-          message: `Are you sure to cancel the document ${row.serie} - ${row.numdoc}?`,
+          message: `Cancel document ${row.serie}-${row.numdoc}?`,
         },
       }
     );

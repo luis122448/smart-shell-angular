@@ -122,5 +122,18 @@
   "T_IN": "T. In",
   "UNIT_PRICE": "Unit Price",
   "WAREHOUSE": "Warehouse",
-  "YES": "Yes"
+  "YES": "Yes",
+  "MAINTENANCE": "Maintenance",
+  "SESSION": "Session",
+  "SIGN_OFF": "Sign off",
+  "TRANSPORT": "Transport",
+  "PRICE_LISTS": "Price Lists",
+  "CLIENTS_BUSINESS_PARTNERS": "Clients / Business Partners",
+  "SEARCH_MENU": "Search screens...",
+  "AUDIT INFORMATION": "Audit Information",
+  "BUSINESS NAME": "Business Name",
+  "CREATE BY": "Create By",
+  "UPDATE BY": "Update By",
+  "EXPORT/IMPORT": "Export / Import",
+  "NRO CORRELATIVE": "Correlative No."
 }

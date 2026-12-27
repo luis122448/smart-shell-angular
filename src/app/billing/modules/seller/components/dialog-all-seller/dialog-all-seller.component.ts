@@ -45,10 +45,7 @@ export class DialogAllSellerComponent implements OnInit {
             data: data,
           });
         } else {
-          this.matSnackBar.openFromComponent(
-            MatsnackbarSuccessComponent,
-            MatSnackBarSuccessConfig
-          );
+          // Loading a list is not an action: no "Success" toast here
           // Keep the cached seller list (used by the document registration screens) in sync
           this.defaultValuesService.setLocalStorageValue(
             'sellers',
@@ -82,7 +79,7 @@ export class DialogAllSellerComponent implements OnInit {
       width: '400px',
       data: {
         status: 0,
-        message: `Are you sure to delete seller ${row.codsel} - ${row.descri} ? This action is not reversible`,
+        message: `Delete seller ${row.codsel} - ${row.descri}? This action cannot be undone.`,
       },
     });
     dialogRef.closed.subscribe({

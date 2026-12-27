@@ -127,7 +127,7 @@ export class DialogAllClienteComponent {
       width: '400px',
       data: {
         status: 0,
-        message: `Esta seguro en eliminar el Interlocutor Comercial ${row.codbuspar}, esta acción no es reversible!`,
+        message: `Delete customer ${row.codbuspar}? This action cannot be undone.`,
       },
     });
     dialogRef.closed.subscribe({
@@ -159,7 +159,7 @@ export class DialogAllClienteComponent {
       width: '400px',
       data: {
         status: 1,
-        message: `Esta seguro en activar el Interlocutor Comercial ${row.codbuspar}`,
+        message: `Reactivate customer ${row.codbuspar}?`,
       },
     });
     dialogRef.closed.subscribe({

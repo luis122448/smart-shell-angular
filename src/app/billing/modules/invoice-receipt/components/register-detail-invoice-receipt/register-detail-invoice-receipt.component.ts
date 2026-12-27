@@ -99,7 +99,7 @@ export class RegisterDetailInvoiceReceiptComponent {
           width: '400px',
           data: {
             status: -3,
-            message : `Document not have items` }
+            message : `Add at least one article to the document before saving.` }
         });
         this.documentInvoiceReceiptService.setStatusInvoiceReceiptRegisterDetail(false);
         return;
@@ -265,7 +265,7 @@ export class RegisterDetailInvoiceReceiptComponent {
           width: '400px',
           data: {
             status: -3,
-            message: `There is no exchange rate to convert the price list (${listCurrency}) to ${header.codcur}`,
+            message: `There is no exchange rate to convert the price list (${listCurrency}) to ${header.codcur}. Register it in Exchange Rate and try again.`,
           },
         });
         return;
@@ -331,7 +331,7 @@ export class RegisterDetailInvoiceReceiptComponent {
       group?.get('quantity')?.setValue(current.quantity > 0 ? current.quantity : 1);
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',
-        data: { status: -1, message: `Article ${current.codart}: quantity must be greater than 0` },
+        data: { status: -1, message: `Article ${current.codart}: the quantity must be greater than 0.` },
       });
       return;
     }
@@ -339,7 +339,7 @@ export class RegisterDetailInvoiceReceiptComponent {
       group?.get('price')?.setValue(Number(current.price ?? 0).toFixed(2));
       this.dialog.open(DialogErrorAlertComponent, {
         width: '400px',
-        data: { status: -1, message: `Article ${current.codart}: price must be greater than 0` },
+        data: { status: -1, message: `Article ${current.codart}: the price must be greater than 0.` },
       });
       return;
     }

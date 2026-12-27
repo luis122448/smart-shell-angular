@@ -124,7 +124,7 @@ export class BasicInfoArticleComponent implements OnInit {
           width: '400px',
           data: {
             status: -1,
-            message: 'The article code is already registered',
+            message: 'This article code is already registered. Use a different code.',
           },
         });
         return;
@@ -196,7 +196,7 @@ export class BasicInfoArticleComponent implements OnInit {
             } catch (error) {
               this.dialog.open(DialogErrorAlertComponent, {
                 width: '400px',
-                data: { status: -3, message: 'Error loading image!', logmessage: error },
+                data: { status: -3, message: 'The image could not be loaded. Try again with another file.', logmessage: error },
               })
             }
           };
@@ -208,7 +208,7 @@ export class BasicInfoArticleComponent implements OnInit {
           this.noImage = true;
           this.dialog.open(DialogErrorAlertComponent, {
             width: '400px',
-            data: { status: -3, message: 'Invalid format! Only webp image format is accepted.' },
+            data: { status: -3, message: 'Invalid image format. Only WEBP images are accepted.' },
           });
         }
       }

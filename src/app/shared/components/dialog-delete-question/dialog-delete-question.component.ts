@@ -15,7 +15,7 @@ export class DialogDeleteQuestionComponent {
   faCircleXmark = faCircleXmark
   mensaje: Mensaje = {
     status: -3,
-    message: 'El mensaje de Error no llego al componente, revisar el codigo'
+    message: 'Something went wrong while processing your request. Please try again.'
   }
 
   constructor(

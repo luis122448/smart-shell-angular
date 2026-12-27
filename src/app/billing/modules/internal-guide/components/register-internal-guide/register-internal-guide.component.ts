@@ -328,7 +328,7 @@ export class RegisterInternalGuideComponent implements OnInit, OnChanges {
         width: '400px',
         data: {
           status: -3,
-          message: 'Document Type, Series and Reason are Required!',
+          message: 'Select the document type, series and reason before continuing.',
         },
       });
       return;

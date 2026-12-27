@@ -1,197 +1,191 @@
-<div
-  class="sidebar-left"
-  (mouseenter)="!(openSidebar = true)"
-  (mouseleave)="!(openSidebar = false)"
-  >
-  <section class="space-y-2">
-    <article class="flex items-center justify-around">
-      <div class="" [class.display-none]="!openSidebar">
-        <img
-          src="../../../../../../assets/images/icon/icon-admin.webp"
-          alt=""
-          class="rounded-full"
-          height="40px"
-          width="40px"
-          />
-      </div>
-      <div>
-        <p class="m-0">My Project</p>
-        <div class="flex justify-around">
-          <a href="https://github.com/luis122448" target="_blank">
-            <fa-icon [icon]="faGithubSquare" size="xl"></fa-icon>
-          </a>
-          <a
-            href="https://www.linkedin.com/in/luis-antonio-calvo-quispe-57a33b229/"
-            target="_blank"
-            >
-            <fa-icon [icon]="faLinkedin" size="xl"></fa-icon>
-          </a>
-        </div>
-      </div>
-    </article>
-    <article class="mx-auto flex justify-center space-x-2 py-2">
-      <app-stack-tech [stackTechs]="stackTechs" [size]="6"></app-stack-tech>
-      <app-stack-tech
-        [stackTechs]="stackTechsDisplay"
-        [size]="6"
-        [class.display-none]="!openSidebar"
-      ></app-stack-tech>
-    </article>
-  </section>
-  <section class="flex justify-around space-x-2 py-2">
-    <article class="" [class.display-none]="!openSidebar">
+<div class="sidebar-left" (mouseenter)="openSidebar = true" (mouseleave)="openSidebar = false">
+  <!-- Project -->
+  <section class="space-y-3 pb-4">
+    <article class="flex items-center space-x-3">
       <img
-        [src]="this.imageArticleURL"
-        [alt]="user?.coduser"
-        class="rounded-full"
-        height="48px"
-        width="48px"
-        />
+        src="../../../../../../assets/images/icon/icon-admin.webp"
+        alt="Luis Antonio Calvo Quispe"
+        class="mx-auto h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-slate-200 dark:ring-slate-700 lg:mx-0"
+      />
+      <div class="min-w-0 flex-1" [class.display-none]="!openSidebar">
+        <p class="m-0 truncate text-sm font-semibold text-slate-800 dark:text-gray-100">My Project</p>
+        <p class="m-0 truncate text-[11px] text-slate-500 dark:text-slate-400">Source code</p>
+      </div>
+      <div class="flex shrink-0 items-center" [class.display-none]="!openSidebar">
+        <a class="sidebar-icon-link" href="https://github.com/luis122448" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
+          <fa-icon [icon]="faGithubSquare" size="lg"></fa-icon>
+        </a>
+        <a
+          class="sidebar-icon-link"
+          href="https://www.linkedin.com/in/luis-antonio-calvo-quispe-57a33b229/"
+          target="_blank"
+          rel="noopener"
+          title="LinkedIn"
+          aria-label="LinkedIn"
+        >
+          <fa-icon [icon]="faLinkedin" size="lg"></fa-icon>
+        </a>
+      </div>
     </article>
-    <article>
-      <p class="text-inline m-0 whitespace-nowrap text-left font-bold">{{user?.coduser}}</p>
-      <p class="text-inline m-0 whitespace-nowrap text-left">{{user?.nombre}}</p>
-      <p class="text-inline m-0 whitespace-nowrap text-left">
+    <article class="flex justify-center space-x-2 lg:justify-start" [class.display-none]="!openSidebar">
+      <app-stack-tech [stackTechs]="stackTechs" [size]="6"></app-stack-tech>
+      <app-stack-tech [stackTechs]="stackTechsDisplay" [size]="6"></app-stack-tech>
+    </article>
+  </section>
+
+  <!-- User -->
+  <section class="py-4">
+    <article class="flex items-center space-x-3">
+      <div class="relative mx-auto shrink-0 lg:mx-0">
+        @if (hasImage) {
+          <img [src]="imageArticleURL" [alt]="displayName" class="h-11 w-11 rounded-full object-cover" />
+        } @else {
+          <span
+            class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-sky-600 to-blue-800 text-sm font-bold tracking-wide text-white shadow-sm"
+            [title]="displayName"
+          >
+            {{ initials }}
+          </span>
+        }
         <span
-          class="me-1 inline-block h-2 w-2 rounded-full bg-green-500"
+          class="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-green-500 ring-2 ring-slate-50 dark:ring-slate-900"
+          title="Online"
         ></span>
-        <span>Online</span>
-      </p>
+      </div>
+      <div class="min-w-0 flex-1 space-y-0.5" [class.display-none]="!openSidebar">
+        <p class="m-0 truncate text-sm font-semibold text-slate-800 dark:text-gray-100" [title]="displayName">
+          {{ displayName }}
+        </p>
+        <p class="m-0 flex items-center space-x-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="font-mono">{{ user?.coduser }}</span>
+          @if (isDemoProfile) {
+            <span
+              class="rounded bg-sky-100 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-sky-800 dark:bg-sky-900/60 dark:text-sky-300"
+            >
+              Demo profile
+            </span>
+          } @else if (user?.role) {
+            <span class="rounded bg-slate-200 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+              {{ user?.role }}
+            </span>
+          }
+        </p>
+        <p class="m-0 flex items-center text-[11px] text-green-600 dark:text-green-400">
+          <span class="me-1 inline-block h-1.5 w-1.5 rounded-full bg-green-500"></span>
+          Online
+        </p>
+      </div>
     </article>
   </section>
-  <section class="flex py-2">
-    <input type="search" class="input-default" placeholder="Search*" />
-    <button type="button" class="button-icon-search" (click)="onSearch()">
+
+  <!-- Menu search: filters screens and maintenance dialogs -->
+  <section class="relative py-4" [class.display-none]="!openSidebar">
+    <div class="relative">
       <fa-icon
+        class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"
         [icon]="faMagnifyingGlass"
-        class="icon-operac-button"
-        size="sm"
       ></fa-icon>
-    </button>
+      <input
+        #searchInput
+        type="search"
+        class="sidebar-search-input"
+        [placeholder]="'SEARCH_MENU' | translate"
+        aria-label="Search screens and maintenance options"
+        autocomplete="off"
+        [value]="searchQuery"
+        (input)="onSearchInput(searchInput.value)"
+        (focus)="searchFocused = true"
+        (blur)="searchFocused = false"
+        (keydown)="onSearchKeydown($event, searchInput)"
+      />
+    </div>
+    @if (searchFocused && searchQuery.trim()) {
+      <ul class="sidebar-search-results" role="listbox">
+        @for (entry of searchResults; track entry.label; let i = $index) {
+          <li
+            role="option"
+            class="sidebar-search-result"
+            [class.sidebar-search-result-active]="i === searchIndex"
+            [attr.aria-selected]="i === searchIndex"
+            (mousedown)="$event.preventDefault()"
+            (mouseenter)="searchIndex = i"
+            (click)="runSearchEntry(entry, searchInput)"
+          >
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center">
+              <fa-icon [icon]="entry.icon" size="sm"></fa-icon>
+            </span>
+            <span class="min-w-0 flex-1 truncate">{{ entry.label }}</span>
+            <span class="shrink-0 text-[10px] uppercase tracking-wide text-slate-400">{{ entry.group }}</span>
+          </li>
+        } @empty {
+          <li class="px-3 py-2 text-xs text-slate-500 dark:text-slate-400">No matches</li>
+        }
+      </ul>
+    }
   </section>
-  <section
-    class="relative space-y-2 divide-y divide-dotted divide-slate-500 px-2 py-4"
-    >
-    @for (item of menuSidebar; track item) {
+
+  <!-- Navigation -->
+  <section class="space-y-1 py-4">
+    @for (item of menuSidebar; track item.rotulo) {
       <article>
         @if (item.subMenu.length === 0) {
-          <div>
-            <a
-              class="menu-sidebar"
-              [routerLink]="['/' + item.link]"
-              routerLinkActive="menu-sidebar-active"
-              >
-              <div class="menu-siderbar-icon">
-                <fa-icon class="icon-operac" [icon]="item.icon" sie="lg"></fa-icon>
-              </div>
-              <span class="menu-sidebar-text" [class.display-none]="!openSidebar">{{
-                item.rotulo
-              }}</span>
-            </a>
-          </div>
+          <a
+            class="menu-sidebar"
+            [routerLink]="['/' + item.link]"
+            routerLinkActive="menu-sidebar-active"
+            [title]="item.rotulo"
+          >
+            <div class="menu-siderbar-icon">
+              <fa-icon class="icon-operac" [icon]="item.icon" size="lg"></fa-icon>
+            </div>
+            <span class="menu-sidebar-text" [class.display-none]="!openSidebar">{{ item.rotulo }}</span>
+          </a>
         } @else {
           <cdk-accordion>
-            <cdk-accordion-item #accordionItem="cdkAccordionItem">
+            <cdk-accordion-item #accordionItem="cdkAccordionItem" [expanded]="isGroupActive(item)">
               <button
+                type="button"
                 (click)="accordionItem.toggle()"
-                cdkOverlayOrigin
-                #subMenuOverlay="cdkOverlayOrigin"
-                class="menu-sidebar space-x-2"
-                >
+                class="menu-sidebar"
+                [title]="item.rotulo"
+                [attr.aria-expanded]="accordionItem.expanded"
+              >
                 <div class="menu-siderbar-icon">
-                  <fa-icon
-                    class="icon-operac"
-                    [icon]="item.icon"
-                    size="lg"
-                  ></fa-icon>
+                  <fa-icon class="icon-operac" [icon]="item.icon" size="lg"></fa-icon>
                 </div>
-                <span
-                  class="menu-sidebar-text"
+                <span class="menu-sidebar-text" [class.display-none]="!openSidebar">{{ item.rotulo }}</span>
+                <fa-icon
+                  class="ml-auto text-[10px] text-slate-400 transition-transform"
+                  [class.rotate-180]="accordionItem.expanded"
                   [class.display-none]="!openSidebar"
-                  >{{ item.rotulo }}</span
-                  >
-                </button>
-                <div [style.display]="accordionItem.expanded ? '' : 'none'">
-                  @for (itemSub of item.subMenu; track itemSub) {
+                  [icon]="faChevronDown"
+                ></fa-icon>
+              </button>
+              @if (accordionItem.expanded) {
+                <ul class="m-0 mt-1 list-none space-y-1 p-0 lg:ml-4 lg:border-l lg:border-slate-200 lg:pl-2 dark:lg:border-slate-700">
+                  @for (itemSub of item.subMenu; track itemSub.link) {
                     <li>
                       <a
                         class="menu-sidebar"
                         [routerLink]="['/' + itemSub.link]"
                         routerLinkActive="menu-sidebar-active"
-                        >
+                        [title]="itemSub.rotulo"
+                      >
                         <div class="menu-siderbar-icon">
                           @if (itemSub.icon) {
-                            <fa-icon
-                              class="icon-operac"
-                              [icon]="itemSub.icon"
-                              size="lg"
-                            ></fa-icon>
+                            <fa-icon class="icon-operac" [icon]="itemSub.icon"></fa-icon>
                           }
                         </div>
-                        <span
-                          class="menu-sidebar-text"
-                          [class.display-none]="!openSidebar"
-                          >{{ itemSub.rotulo }}</span
-                          >
-                        </a>
-                      </li>
-                    }
-                  </div>
-                </cdk-accordion-item>
-              </cdk-accordion>
-            }
-            <ng-template #subMenu>
-              <cdk-accordion>
-                <cdk-accordion-item #accordionItem="cdkAccordionItem">
-                  <button
-                    (click)="accordionItem.toggle()"
-                    cdkOverlayOrigin
-                    #subMenuOverlay="cdkOverlayOrigin"
-                    class="menu-sidebar space-x-2"
-                    >
-                    <div class="menu-siderbar-icon">
-                      <fa-icon
-                        class="icon-operac"
-                        [icon]="item.icon"
-                        size="lg"
-                      ></fa-icon>
-                    </div>
-                    <span
-                      class="menu-sidebar-text"
-                      [class.display-none]="!openSidebar"
-                      >{{ item.rotulo }}</span
-                      >
-                    </button>
-                    <div [style.display]="accordionItem.expanded ? '' : 'none'">
-                      @for (itemSub of item.subMenu; track itemSub) {
-                        <li>
-                          <a
-                            class="menu-sidebar"
-                            [routerLink]="['/' + itemSub.link]"
-                            routerLinkActive="menu-sidebar-active"
-                            >
-                            <div class="menu-siderbar-icon">
-                              @if (itemSub.icon) {
-                                <fa-icon
-                                  class="icon-operac"
-                                  [icon]="itemSub.icon"
-                                  size="lg"
-                                ></fa-icon>
-                              }
-                            </div>
-                            <span
-                              class="menu-sidebar-text"
-                              [class.display-none]="!openSidebar"
-                              >{{ itemSub.rotulo }}</span
-                              >
-                            </a>
-                          </li>
-                        }
-                      </div>
-                    </cdk-accordion-item>
-                  </cdk-accordion>
-                </ng-template>
-              </article>
-            }
-          </section>
-        </div>
+                        <span class="menu-sidebar-text" [class.display-none]="!openSidebar">{{ itemSub.rotulo }}</span>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              }
+            </cdk-accordion-item>
+          </cdk-accordion>
+        }
+      </article>
+    }
+  </section>
+</div>

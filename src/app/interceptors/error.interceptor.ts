@@ -16,7 +16,7 @@ import { DialogErrorAlertComponent } from '@shared/components/dialog-error-alert
 // errors into a {status <= 0} response shown by the component) opt out of the global error dialog
 export const SKIP_ERROR_DIALOG = new HttpContextToken<boolean>(() => false);
 
-// The backend answers HTTP 404 {status:-2, message:'NO RECORDS FOUND'} when a search is empty.
+// The backend answers HTTP 404 {status:-2, message:'No records match your search.'} when a search is empty.
 export function isNoRecordsFound(request: HttpRequest<unknown>, err: HttpErrorResponse): boolean {
   return (
     request.method === 'GET' &&

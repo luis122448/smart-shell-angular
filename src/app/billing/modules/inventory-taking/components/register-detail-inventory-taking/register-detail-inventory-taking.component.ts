@@ -79,7 +79,7 @@ export class RegisterDetailInventoryTakingComponent implements OnChanges{
           width: '400px',
           data: {
             status: -3,
-            message : `Document not have items` }
+            message : `Add at least one article to the document before saving.` }
         });
         this.documentInventoryTakingService.setStatusInventoryTakingRegisterDetail(false);
         return;

@@ -44,7 +44,7 @@ export class BranchFormComponent {
       this.dialog.open(DialogErrorAlertComponent, {
         data: {
           status: -2,
-          message: 'Company information could not be loaded, please log in again'
+          message: 'The company information could not be loaded. Please sign in again.'
         }
       });
       this.router.navigate(['/login']);

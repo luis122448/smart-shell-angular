@@ -1,6 +1,6 @@
-<section class="h-[50px] w-full bg-white dark:bg-gray-900">
-  <nav class="grid h-full w-full grid-cols-2 border-gray-200">
-    <article class="col-span-1 my-auto ml-4">
+<section class="h-[50px] w-full bg-white dark:bg-slate-900">
+  <nav class="flex h-full w-full items-center justify-between border-gray-200">
+    <article class="my-auto ml-4 min-w-0">
       <a href="#" class="flex items-center">
         <img
           src="../../../../../../assets/images/icon/icon-smart-shell.webp"
@@ -8,13 +8,13 @@
           alt="SmartShell ( Billing ) Logo"
         />
         <span
-          class="self-center whitespace-nowrap text-xl font-semibold dark:text-white"
+          class="hidden self-center whitespace-nowrap text-xl font-semibold dark:text-white sm:inline"
           >SmartShell</span
         >
       </a>
     </article>
     <article
-      class="space-x-4 col-span-1 my-auto mr-4 flex w-full items-center justify-center"
+      class="my-auto mr-4 flex items-center justify-end space-x-2 sm:space-x-4 lg:w-1/2 lg:justify-center"
     >
       <a
         [routerLink]="['/billing/dashboard']"
