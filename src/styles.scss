@@ -108,7 +108,7 @@ body {
 
 // Login page
 .input-login {
-  @apply block h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm tracking-wide text-slate-800
+  @apply block h-10 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm tracking-wide text-slate-800
   placeholder-slate-400 shadow-sm transition-colors
   hover:border-sky-600
   focus:border-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-700/30
@@ -141,12 +141,12 @@ body {
 }
 
 .login-card {
-  @apply rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-300/40 sm:px-8 sm:py-7
+  @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-300/40 sm:px-7 sm:py-5
   dark:border-slate-700/70 dark:bg-slate-800/50 dark:shadow-black/30;
 }
 
 .login-info-card {
-  @apply rounded-xl border border-slate-200 bg-white/70 px-5 py-3.5
+  @apply rounded-xl border border-slate-200 bg-white/70 px-5 py-2.5
   dark:border-slate-700/70 dark:bg-slate-800/30;
 }
 
@@ -163,7 +163,7 @@ body {
 }
 
 .login-tech-badge {
-  @apply inline-flex items-center space-x-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600
+  @apply inline-flex items-center space-x-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600
   transition-colors hover:border-sky-500 hover:text-sky-700
   dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:border-sky-500 dark:hover:text-sky-300;
 }

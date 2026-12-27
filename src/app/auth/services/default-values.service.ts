@@ -13,7 +13,6 @@ export class DefaultValuesService {
     private cookieService: CookieService
   ) {
     this.dark = this.cookieService.get('dark') === 'true' ? true : false
-    this.setCookie('dark',this.dark.toString())
   }
 
   public getCookieValue(key: string): any[] {

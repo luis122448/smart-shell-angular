@@ -50,11 +50,7 @@
 
   <!-- Right: login panel -->
   <section class="relative h-full overflow-y-auto lg:col-span-2 xl:col-span-3">
-    <div class="absolute right-3 top-3 z-10">
-      <app-theme-switcher variant="pill"></app-theme-switcher>
-    </div>
-
-    <div class="mx-auto flex min-h-full w-full max-w-[420px] flex-col justify-center space-y-3 px-5 pb-4 pt-16 sm:px-6 lg:pt-10">
+    <div class="mx-auto flex min-h-full w-full max-w-[420px] flex-col justify-center space-y-2.5 px-5 py-4 sm:px-6 [@media(max-height:760px)]:space-y-2 [@media(max-height:760px)]:py-2">
       <!-- Login card -->
       <article class="login-card">
         <app-login-form></app-login-form>
@@ -134,16 +130,16 @@
       </article>
 
       <!-- Tech stack -->
-      <article class="flex flex-wrap justify-center gap-2">
+      <article class="flex flex-wrap justify-center gap-1.5">
         @for (tech of techs; track tech.label) {
           <a class="login-tech-badge" [href]="tech.repo" target="_blank" rel="noopener" [title]="tech.label + ' repository'">
-            <img [src]="tech.icon" alt="" class="h-4 w-4" />
+            <img [src]="tech.icon" alt="" class="h-3.5 w-3.5" />
             <span>{{ tech.label }}</span>
           </a>
         }
       </article>
 
-      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500">
+      <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 [@media(max-height:760px)]:hidden">
         Smart Shell &middot; demo environment &middot; v{{ version }}
       </p>
     </div>
