@@ -1,45 +1,82 @@
-<section class="card-header">
-  <div
-    class="card-cover"
-    style="
-      background-image: url('../../../../assets/images/background/backgroundLogin.jpeg');
-    "
-  ></div>
-  <img
-    class="card-avatar"
-    src="../../../../assets/images/icon/icon-admin.webp"
-    alt="avatar"
-  />
-  <h1 class="card-fullname">Luis Antonio Calvo Quispe</h1>
-  <h2 class="card-jobtitle">JR. FULLSATCK DEVELOPER</h2>
-</section>
-<section class="card-main">
-  <article class="card-content">
-    <div class="card-subtitle">SOBRE MI</div>
-    <div class="basic-text-xs">
-      Ingenierio Industrial con mas de dos años de experiencia en el desarrollo de
-      Aplicaciones Web <span class="resalt-text">(Java y Angular)</span> y
-      Administración de Base de Datos <span class="resalt-text"
-        >(Oracle, MySQL, PostgreSQL y Interbase)</span
-      >.<br />
-      También con experiencia en el desarrollo de servicios REST y soluciones ETL, para
-      transformación, migración y analítica de datos con <span class="resalt-text">Python y FastAPI</span>.<br />
-      Despliegue aplicaciones con Docker y Docker-Compose en servidores
-      Cloud de <span class="resalt-text">Oracle, AWS (EC2, S3) y Railway</span>.
+<article class="credits-card overflow-hidden">
+  <!-- Header -->
+  <header class="relative px-4 sm:px-6 pb-5 pt-8 text-center">
+    <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-br from-blue-600/15 via-cyan-500/10 to-transparent dark:from-blue-500/25 dark:via-cyan-400/10"></div>
+    <img
+      class="relative mx-auto h-28 w-28 rounded-full object-cover shadow-lg ring-4 ring-white dark:ring-slate-800"
+      src="assets/images/credits/luis-calvo.webp"
+      alt="Luis Antonio Calvo Quispe"
+      width="112"
+      height="112"
+    />
+    <h1 class="relative mt-4 text-xl font-bold leading-tight text-slate-900 dark:text-white">Luis Antonio Calvo Quispe</h1>
+    <p class="relative mt-1 text-sm font-semibold text-cyan-700 dark:text-cyan-400">DevOps &amp; Cybersecurity Engineer</p>
+    <p class="relative mt-0.5 text-xs text-slate-500 dark:text-slate-400">4+ years of experience</p>
+
+    <nav class="relative mt-4 flex items-center justify-center gap-2" aria-label="Social links">
+      @for (link of socialLinks; track link.url) {
+        <a
+          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-100 hover:text-blue-600 dark:text-slate-300 dark:ring-slate-700 dark:hover:bg-slate-700 dark:hover:text-cyan-400"
+          [href]="link.url"
+          target="_blank"
+          rel="noopener"
+          [title]="link.label"
+          [attr.aria-label]="link.label"
+        >
+          <fa-icon [icon]="link.icon" size="lg"></fa-icon>
+        </a>
+      }
+    </nav>
+  </header>
+
+  <!-- About -->
+  <section class="space-y-3 border-t border-slate-200 px-4 sm:px-6 py-5 text-[13px] leading-relaxed text-slate-600 dark:border-slate-700 dark:text-slate-300">
+    <h2 class="credits-label">About me</h2>
+    <p class="m-0">
+      Industrial Engineer specialized in <span class="resalt-text">DevOps and platform security</span>. I design,
+      standardize and operate <span class="resalt-text">CI/CD pipelines</span> (Azure DevOps, Jenkins, GitLab CI, OCI DevOps)
+      and <span class="resalt-text">Kubernetes</span> clusters (OKE, EKS, kubeadm HA on-premise, OpenShift) on
+      <span class="resalt-text">Azure, AWS and Oracle OCI</span>, with GitOps (ArgoCD) and infrastructure as code (Ansible, Helm, Kustomize).
+    </p>
+    <p class="m-0">
+      Focused on platform security: <span class="resalt-text">secrets management with no credentials in code</span>
+      (Key Vault, OCI Vault, Secrets Manager, HashiCorp Vault, External Secrets Operator), RBAC and IAM, image scanning
+      with Trivy, quality gates (SonarQube) and pre-receive hooks against secret leaks. Seven AWS certifications, five of
+      them at Associate level. My previous path as a DBA and Java/Python developer is the foundation of my current profile.
+    </p>
+  </section>
+
+  <!-- Skills & stack -->
+  <section class="space-y-4 border-t border-slate-200 px-4 sm:px-6 py-5 dark:border-slate-700">
+    <div>
+      <h2 class="credits-label">Skills</h2>
+      <ul class="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
+        @for (skill of skills; track skill) {
+          <li class="rounded-md bg-cyan-50 px-2 py-0.5 text-[11px] font-medium text-cyan-800 ring-1 ring-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-300 dark:ring-cyan-500/30">{{ skill }}</li>
+        }
+      </ul>
     </div>
-  </article>
-  <article class="flex flex-row justify-around w-36 mx-auto">
+    <div>
+      <h2 class="credits-label">Stack</h2>
+      <ul class="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
+        @for (tech of stack; track tech) {
+          <li class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-700/60 dark:text-slate-200">{{ tech }}</li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Portal -->
+  <footer class="border-t border-slate-200 px-4 sm:px-6 py-5 dark:border-slate-700">
     <a
-      href="https://www.linkedin.com/in/luis-antonio-calvo-quispe-57a33b229/"
+      class="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+      [href]="portalUrl"
       target="_blank"
+      rel="noopener"
     >
-      <fa-icon [icon]="faGithubSquare" size="2xl"></fa-icon>
+      Visit bbg.pe
+      <fa-icon [icon]="faArrowUpRightFromSquare" size="sm"></fa-icon>
     </a>
-    <a href="https://github.com/luis122448" target="_blank">
-      <fa-icon [icon]="faLinkedin" size="2xl"></fa-icon>
-    </a>
-    <a href="https://t.me/luis122448" target="_blank">
-      <fa-icon [icon]="faTelegram" size="2xl"></fa-icon>
-    </a>
-  </article>
-</section>
+    <p class="m-0 mt-2 text-center text-[11px] text-slate-500 dark:text-slate-400">Full portfolio, projects and CV</p>
+  </footer>
+</article>

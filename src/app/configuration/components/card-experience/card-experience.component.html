@@ -1,26 +1,84 @@
-<section class="card-content">
-  <div class="card-subtitle text-slate-800 dark:text-slate-200">WORK EXPERIENCE</div>
-  <div class="card-timeline">
-    <div class="card-item" data-year="2023">
-      <div class="card-item-title text-slate-800 dark:text-slate-200">
-        SUB JEFE DE DESARROLLO DE SOFTWARE - <span class="resalt-text">GRUPO TSI</span>
-      </div>
-      <div class="card-item-desc text-slate-700 dark:text-slate-300">
-        •	Encargado del análisis de los nuevos requerimientos, aprobación, dirección de la implementación, revisión de pruebas y despliegue a producción.<br>
-        •	Desarrollo del sistema de control de Activos Fijos utilizando Java 8, Hibernate, Junit, Spring Boot, JaspertReport y REST-API.<br>
-        •	Desarrollo y despliegue de Servicios REST-API y automatización de procesos ETL (Oracle y MySQL) con Python y FASTAPI.<br>
-        •	Análisis de pruebas de casos de negocios de comprobantes electrónicos utilizando SoapUI, XML, y Web Services.<br>
-      </div>
-    </div>
-    <div class="card-item" data-year="2022">
-      <div class="card-item-title text-slate-800 dark:text-slate-200">DESARROLLADOR DE SOFTWARE - <span class="resalt-text">GRUPO TSI</span></div>
-      <div class="card-item-desc text-slate-700 dark:text-slate-300">
-        •	Analista y desarrollador del sistema de gestión de Recursos Humanos (Planilla) utilizando PL/SQL (Oracle), Java 8, Junit, Spring Boot, JaspertReport y REST-API.<br>
-        •	Desarrollo e implementación de reportes Comerciales, Contables, Cuentas por Cobrar, … utilizando JasperReport, Java 8 y PL/SQL.<br>
-        •	Jefe de desarrollo en la implementación de analíticas y dashboard del ERP Comercial.<br>
-        •	Mantenimiento y desarrollo de nuevas lógicas de negocio en a la emisión de comprobantes electrónicos.<br>
-        •	Implementación de reportes y dashboard para inteligencia de negocio utilizando Oracle Analytics.<br>
-      </div>
-    </div>
-  </div>
-</section>
+<div class="space-y-6">
+  <!-- Work experience -->
+  <section class="credits-card p-4 sm:p-6" aria-labelledby="credits-experience">
+    <h2 id="credits-experience" class="credits-label">Work experience</h2>
+
+    <ol class="m-0 mt-4 list-none space-y-6 p-0">
+      @for (company of experience; track company.name) {
+        <li>
+          <div class="flex items-center gap-3">
+            <img
+              class="h-10 w-10 shrink-0 rounded-lg bg-white object-contain p-1 ring-1 ring-slate-200 dark:ring-slate-600"
+              [src]="company.logo"
+              [alt]="company.name"
+              width="40"
+              height="40"
+              loading="lazy"
+            />
+            <div class="min-w-0">
+              <p class="m-0 flex flex-wrap items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
+                {{ company.name }}
+                @if (company.current) {
+                  <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-700 ring-1 ring-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:ring-blue-500/30">Current</span>
+                }
+              </p>
+              <p class="m-0 text-xs text-slate-500 dark:text-slate-400">{{ company.location }}</p>
+            </div>
+          </div>
+
+          <ol class="m-0 ml-5 mt-3 list-none space-y-5 border-l-2 border-slate-200 p-0 pl-4 sm:pl-5 dark:border-slate-700">
+            @for (role of company.roles; track role.title) {
+              <li class="relative">
+                <span class="absolute -left-[23px] sm:-left-[27px] top-1.5 h-3 w-3 rounded-full bg-cyan-500 ring-4 ring-white dark:ring-slate-800" aria-hidden="true"></span>
+                <h3 class="m-0 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  {{ role.title }}
+                  @if (role.client) {
+                    <span class="font-normal text-slate-500 dark:text-slate-400"> · </span>
+                    <span class="text-cyan-700 dark:text-cyan-400">{{ role.client }}</span>
+                  }
+                </h3>
+                <p class="m-0 mt-0.5 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">{{ role.period }}</p>
+                <ul class="m-0 mt-2 list-disc space-y-1 pl-4 text-[13px] leading-relaxed text-slate-600 marker:text-cyan-500 dark:text-slate-300">
+                  @for (bullet of role.bullets; track $index) {
+                    <li>{{ bullet }}</li>
+                  }
+                </ul>
+                <ul class="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
+                  @for (tag of role.tags; track tag) {
+                    <li class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-700/60 dark:text-slate-200">{{ tag }}</li>
+                  }
+                </ul>
+              </li>
+            }
+          </ol>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <!-- Certifications -->
+  <section class="credits-card p-4 sm:p-6" aria-labelledby="credits-certifications">
+    <h2 id="credits-certifications" class="credits-label">Certifications</h2>
+    <ul class="m-0 mt-4 grid list-none grid-cols-1 gap-2 p-0 2xl:grid-cols-2">
+      @for (cert of certifications; track cert.code) {
+        <li class="flex items-start justify-between gap-3 rounded-lg px-3 py-2 ring-1 ring-slate-200 dark:ring-slate-700">
+          <div class="min-w-0">
+            <p class="m-0 text-[13px] font-semibold leading-snug text-slate-800 dark:text-slate-100">{{ cert.name }}</p>
+            <p class="m-0 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{{ cert.issuer }} · {{ cert.date }} · {{ cert.code }}</p>
+          </div>
+          @if (cert.verifyUrl) {
+            <a
+              class="shrink-0 text-[11px] font-semibold text-blue-600 hover:underline dark:text-cyan-400"
+              [href]="cert.verifyUrl"
+              target="_blank"
+              rel="noopener"
+              [attr.aria-label]="'Verify ' + cert.name"
+            >
+              Verify <fa-icon [icon]="faArrowUpRightFromSquare" size="xs"></fa-icon>
+            </a>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+</div>

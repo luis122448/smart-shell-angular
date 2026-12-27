@@ -2,19 +2,49 @@ server {
     listen 80;
     server_name localhost;
 
+    root   /usr/share/nginx/html;
+    index  index.html;
+
     # Article/price-list Excel imports (backend accepts up to 256MB)
     client_max_body_size 256m;
 
     gzip on;
-    gzip_types text/plain text/css application/json application/javascript text/xml application/xml image/svg+xml;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/manifest+json image/svg+xml;
 
+    # SEO files: served as real files, never the SPA fallback
+    location = /robots.txt {
+      try_files /robots.txt =404;
+      add_header Cache-Control "public, max-age=3600";
+    }
+
+    location = /sitemap.xml {
+      try_files /sitemap.xml =404;
+      add_header Cache-Control "public, max-age=3600";
+    }
+
+    # index.html carries the SEO / link-preview meta tags: always revalidate
+    location = /index.html {
+      add_header Cache-Control "no-cache";
+    }
+
+    # Static assets (images, icons, i18n, manifest, og image): cache, 404 if missing
+    location ^~ /assets/ {
+      try_files $uri =404;
+      add_header Cache-Control "public, max-age=604800";
+    }
+
+    # Hashed build output (main.<hash>.js, styles.<hash>.css, chunks): cache long
+    location ~* \.(?:js|css|woff2?|ttf|eot)$ {
+      try_files $uri =404;
+      add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # SPA routes fall back to index.html (no-cache via the location above)
     location / {
-      root   /usr/share/nginx/html;
-      index  index.html index.htm;
       try_files $uri $uri/ /index.html;
     }
 
-    location /backend-api/ {
+    location ^~ /backend-api/ {
       proxy_pass ${API_URL}/;
 
       proxy_set_header Host $host;

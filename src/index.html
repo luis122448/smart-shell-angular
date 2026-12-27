@@ -2,136 +2,97 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Smart Shell</title>
+    <title>Smart Shell · Electronic invoicing demo | BBG Software</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Primary Meta Tags -->
-    <meta name="title" content="Smart Shell" />
+
+    <!-- Primary meta -->
     <meta
       name="description"
-      content="SmartShell is an intuitive electronic billing and invoicing software that automates invoice generation and ensures compliance, making financial management effortless"
+      content="Full-stack electronic invoicing demo: issue, search and print invoices. Spring Boot, Angular, PostgreSQL, MongoDB and Redis on Kubernetes with GitLab CI."
     />
-    <link rel="canonical" href="https://smart-shell.luis122448.com" />
-    <!-- Global Metadata -->
-    <link rel="icon" href="/assets/images/ceo/favicon-96x96.png" />
-    <link rel="apple-touch-icon" href="/assets/images/ceo/favicon-96x96.png" />
+    <meta name="author" content="Luis Antonio Calvo Quispe" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://smart-shell.bbg.pe/" />
     <meta name="google" content="notranslate" />
-    <link
-      rel="apple-touch-icon"
-      sizes="57x57"
-      href="/assets/images/ceo/apple-icon-57x57.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="60x60"
-      href="/assets/images/ceo/apple-icon-60x60.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="72x72"
-      href="/assets/images/ceo/apple-icon-72x72.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="76x76"
-      href="/assets/images/ceo/apple-icon-76x76.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="114x114"
-      href="/assets/images/ceo/apple-icon-114x114.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="120x120"
-      href="/assets/images/ceo/apple-icon-120x120.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="144x144"
-      href="/assets/images/ceo/apple-icon-144x144.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="152x152"
-      href="/assets/images/ceo/apple-icon-152x152.png"
-    />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="/assets/images/ceo/apple-icon-180x180.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="192x192"
-      href="/assets/images/ceo/android-icon-192x192.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="/assets/images/ceo/favicon-32x32.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="96x96"
-      href="/assets/images/ceo/favicon-96x96.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="/assets/images/ceo/favicon-16x16.png"
-    />
-    <meta name="msapplication-TileColor" content="#2b5797" />
-    <meta name="theme-color" content="#ffffff" />
-    <!-- Open Graph / Facebook -->
-    <meta property="og:locale" content="es_ES" />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="msapplication-TileColor" content="#2563eb" />
+    <meta name="msapplication-TileImage" content="/assets/images/ceo/ms-icon-144x144.png" />
+
+    <!-- Icons & manifest -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/ceo/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/ceo/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/images/ceo/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/images/ceo/android-icon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/ceo/apple-icon-180x180.png" />
+    <link rel="manifest" href="/assets/images/ceo/manifest.json" />
+
+    <!-- Open Graph (WhatsApp, LinkedIn, Facebook, Telegram, Slack) -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://smart-shell.luis122448.com" />
-    <meta property="og:title" content="Smart Shell" />
+    <meta property="og:site_name" content="Smart Shell · BBG Software" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_PE" />
+    <meta property="og:url" content="https://smart-shell.bbg.pe/" />
+    <meta property="og:title" content="Smart Shell · Electronic invoicing demo | BBG Software" />
     <meta
       property="og:description"
-      content="SmartShell is an intuitive electronic billing and invoicing software that automates invoice generation and ensures compliance, making financial management effortless"
+      content="Full-stack electronic invoicing demo: issue, search and print invoices. Spring Boot, Angular, PostgreSQL, MongoDB and Redis on Kubernetes with GitLab CI."
     />
+    <meta property="og:image" content="https://smart-shell.bbg.pe/assets/images/ceo/og-smart-shell.png" />
+    <meta property="og:image:secure_url" content="https://smart-shell.bbg.pe/assets/images/ceo/og-smart-shell.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta
-      property="og:image"
-      content="/assets/images/ceo/ms-icon-310x310.png"
+      property="og:image:alt"
+      content="Smart Shell electronic invoicing demo: invoice list screen with the Spring Boot, Angular, PostgreSQL, MongoDB, Redis, Kubernetes and GitLab CI stack"
     />
 
-    <!-- Twitter -->
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Smart Shell" />
+    <meta name="twitter:url" content="https://smart-shell.bbg.pe/" />
+    <meta name="twitter:title" content="Smart Shell · Electronic invoicing demo | BBG Software" />
     <meta
       name="twitter:description"
-      content="SmartShell is an intuitive electronic billing and invoicing software that automates invoice generation and ensures compliance, making financial management effortless"
+      content="Full-stack electronic invoicing demo: issue, search and print invoices. Spring Boot, Angular, PostgreSQL, MongoDB and Redis on Kubernetes with GitLab CI."
     />
+    <meta name="twitter:image" content="https://smart-shell.bbg.pe/assets/images/ceo/og-smart-shell.png" />
     <meta
-      name="twitter:image"
-      content="/assets/images/ceo/ms-icon-310x310.png"
-    />
-    <meta name="twitter:image:alt" content="Smart Shell" />
-    <meta name="twitter:site" content="@luis122448" />
-    <meta name="twitter:creator" content="@luis122448" />
-    <!-- LinkedIn -->
-    <meta property="linkedin:site" content="Smart Shell" />
-    <meta property="linkedin:title" content="Smart Shell" />
-    <meta
-      property="linkedin:description"
-      content="SmartShell is an intuitive electronic billing and invoicing software that automates invoice generation and ensures compliance, making financial management effortless"
-    />
-    <meta
-      property="linkedin:image"
-      content="/assets/images/ceo/ms-icon-310x310.png"
+      name="twitter:image:alt"
+      content="Smart Shell electronic invoicing demo: invoice list screen with the Spring Boot, Angular, PostgreSQL, MongoDB, Redis, Kubernetes and GitLab CI stack"
     />
 
-    <link
-      rel="icon"
-      type="image/x-icon"
-      href="assets/images/icon/icon-smart-shell.webp"
-    />
+    <!-- Structured data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Smart Shell",
+        "alternateName": "Smart Shell · Electronic invoicing demo",
+        "url": "https://smart-shell.bbg.pe/",
+        "description": "Full-stack electronic invoicing demo: issue, search and print invoices. Spring Boot, Angular, PostgreSQL, MongoDB and Redis on Kubernetes with GitLab CI.",
+        "image": "https://smart-shell.bbg.pe/assets/images/ceo/og-smart-shell.png",
+        "applicationCategory": "BusinessApplication",
+        "applicationSubCategory": "Electronic invoicing",
+        "operatingSystem": "Web browser",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": {
+          "@type": "Person",
+          "name": "Luis Antonio Calvo Quispe",
+          "jobTitle": "DevOps & Cybersecurity Engineer",
+          "url": "https://bbg.pe/",
+          "sameAs": [
+            "https://www.linkedin.com/in/luis-antonio-calvo-quispe-57a33b229/",
+            "https://github.com/luis122448"
+          ]
+        },
+        "publisher": { "@type": "Organization", "name": "BBG Software", "url": "https://bbg.pe/" }
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.gstatic.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap"

@@ -1,1 +1,20 @@
-{"name":"App","icons":[{"src":"/android-icon-36x36.png","sizes":"36x36","type":"image/png"},{"src":"/android-icon-48x48.png","sizes":"48x48","type":"image/png"},{"src":"/android-icon-72x72.png","sizes":"48x48","type":"image/png"},{"src":"/android-icon-96x96.png","sizes":"120x120","type":"image/png"},{"src":"/android-icon-144x144.png","sizes":"144x144","type":"image/png"},{"src":"/android-icon-192x192.png","sizes":"192x192","type":"image/png"}]}
+{
+  "name": "Smart Shell · Electronic invoicing demo",
+  "short_name": "Smart Shell",
+  "description": "Electronic invoicing demo by BBG Software: Spring Boot, Angular, PostgreSQL, MongoDB and Redis on Kubernetes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "lang": "en",
+  "icons": [
+    { "src": "/assets/images/ceo/android-icon-36x36.png", "sizes": "36x36", "type": "image/png" },
+    { "src": "/assets/images/ceo/android-icon-48x48.png", "sizes": "48x48", "type": "image/png" },
+    { "src": "/assets/images/ceo/android-icon-72x72.png", "sizes": "72x72", "type": "image/png" },
+    { "src": "/assets/images/ceo/android-icon-96x96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "/assets/images/ceo/android-icon-144x144.png", "sizes": "144x144", "type": "image/png" },
+    { "src": "/assets/images/ceo/android-icon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/images/icon/icon-smart-shell.webp", "sizes": "512x512", "type": "image/webp" }
+  ]
+}
